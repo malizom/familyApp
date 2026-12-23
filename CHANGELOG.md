@@ -14,4 +14,9 @@ All notable changes to this project are recorded here.
 - Added pan-African constraints (multi-jurisdiction residency/privacy, low-end Android, i18n, latency, OTP deliverability).
 - Backend-home fork made explicit: Azure SA North (recommended for continental) vs Supabase (fastest MVP). Still Proposed.
 
-_No application code yet — implementation begins after ADR-0004 is accepted._
+### Added — 2026-12-23 — First implementation leg: descent engine
+- `packages/descent-engine` — pure TypeScript, backend/framework-independent (ADR-0002, ADR-0003).
+- Pluggable per-culture engine with Zulu (patrilineal) config and an Akan (matrilineal + ntoro) config proving pluggability.
+- Clan-pair advisory reading computed descent only.
+- 12 passing tests covering fostering, remarriage, levirate (ukungena), unknown-parent, no-lobola, and matrilineal cases; `tsc` clean.
+- Backend/Azure leg deliberately not built yet (ADR-0004 decision log); all work stays in GitHub.

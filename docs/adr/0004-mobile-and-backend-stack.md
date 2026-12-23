@@ -1,8 +1,10 @@
 # ADR-0004: Mobile and backend stack
 
-- **Status:** Proposed (awaiting ratification — this is the current gate)
+- **Status:** Accepted in part — client & shared-engine direction accepted; **backend home = Azure (intended) but deferred**, not provisioned yet. All development stays in the GitHub repo for now.
 - **Date:** 2026-12-23
 - **Deciders:** Malizo
+
+> **Decision log (2026-12-23):** Backend will likely be Azure (SA North), but that leg is **not** built yet — no cloud infra is provisioned. Work proceeds in GitHub on the backend-independent legs: the shared TypeScript descent engine and (pending a client-stack confirmation) the mobile client. The backend-home fork below is therefore parked, not closed, with Azure as the standing intent.
 
 ## Context
 

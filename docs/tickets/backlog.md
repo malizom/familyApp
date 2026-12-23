@@ -17,10 +17,10 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father").
 
 ## Epic C — Cultural layer (Zulu)
-- C1. DescentEngine interface + **Zulu patrilineal config** (ADR-0002).
+- C1. DescentEngine interface + **Zulu patrilineal config** (ADR-0002). ✅ done — `packages/descent-engine`.
 - C2. Clan library (isibongo + izithakazelo) data + seed content.
 - C3. **Salutation card** with audio.
-- C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only.
+- C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only. ✅ done (engine-level; UI pending).
 
 ## Epic D — Map
 - D1. Global family map; person locations.
