@@ -226,6 +226,11 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
   const candidates = store.listPeople().filter((p) => p.id !== person.id && !parentIds.has(p.id));
   const unions = store.listUnions();
 
+  // Belonging layer: who raised this person (household), separate from descent.
+  const rearingEdges = store.getParentEdges(person.id).filter((e) => e.type === "rearing");
+  const rearingIds = new Set(rearingEdges.map((e) => e.parentId));
+  const carerCandidates = store.listPeople().filter((p) => p.id !== person.id && !rearingIds.has(p.id));
+
   return (
     <Sheet visible={!!person} title={nameOf(person)} onClose={onClose}>
       <View style={{ marginBottom: space.md }}><Badge label={info.label} tone={info.tone} /></View>
@@ -244,7 +249,7 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
       </View>
       {unions.length === 0 && <MutedText>No unions yet — create one from the Unions button on the family screen.</MutedText>}
 
-      <Text style={[styles.label, { marginTop: space.lg }]}>Parents</Text>
+      <Text style={[styles.label, { marginTop: space.lg }]}>Parents (lineage)</Text>
       {parentEdges.length === 0 && <MutedText>No parents linked yet.</MutedText>}
       {parentEdges.map((e) => {
         const parent = store.getPerson(e.parentId);
@@ -267,7 +272,37 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
         ))
       )}
 
-      <MutedText>Clan is read up the lineage (descent), set by the born-under union's rules — not by who raised someone.</MutedText>
+      <View style={styles.belongingBox}>
+        <Text style={styles.label}>Raised by (household)</Text>
+        {rearingEdges.length === 0 ? (
+          <MutedText>No carers recorded. This is the lived family — the aunt, uncle or grandparent who raised someone.</MutedText>
+        ) : (
+          rearingEdges.map((e) => {
+            const carer = store.getPerson(e.parentId);
+            return (
+              <Text key={e.parentId + e.type} style={type.body}>
+                • {nameOf(carer)} <Text style={type.muted}>({carer?.sex}, raised them)</Text>
+              </Text>
+            );
+          })
+        )}
+
+        <Text style={[styles.label, { marginTop: space.md }]}>Add a carer (raised them)</Text>
+        {carerCandidates.length === 0 ? (
+          <MutedText>Add more people first.</MutedText>
+        ) : (
+          carerCandidates.map((p) => (
+            <Pressable key={p.id} style={styles.candidate} onPress={() => store.addParentEdge(p.id, person.id, "rearing")}>
+              <Text style={type.body}>{nameOf(p)}</Text>
+              <Text style={type.muted}>{p.sex} · tap to link</Text>
+            </Pressable>
+          ))
+        )}
+      </View>
+
+      <MutedText>
+        Who raised someone shapes belonging — in the family view they're simply "family" — but it never changes the clan, which is read up the lineage (descent) from the born-under union. That's the point: carry one clan, live inside another.
+      </MutedText>
     </Sheet>
   );
 }
@@ -351,6 +386,10 @@ const styles = StyleSheet.create({
   candidate: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: space.md, marginBottom: space.sm,
+  },
+  belongingBox: {
+    marginTop: space.lg, backgroundColor: colors.accentSoft, borderRadius: radius.md,
+    padding: space.md, borderWidth: 1, borderColor: colors.line,
   },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.lg, maxHeight: "88%" },

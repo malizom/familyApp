@@ -10,11 +10,11 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 
 ## Epic B — Core graph & capture
 - B1. Person node CRUD (offline-first). ✅ `@familyapp/kinship-store` + Family screen (add/update, persisted via AsyncStorage).
-- B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`. ◗ genetic linking in UI; lineage/rearing/legal in the model + store, UI pending.
-- B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu). ◗ store supports unions; capture UI pending.
+- B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`. ◗ genetic + rearing linking in UI; lineage/legal in model + store, UI pending; `confirmation_state` pending.
+- B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu). ✅ unions captured (type, lobola, levirate on-behalf-of) + born-under assignment; House (izindlu) UI pending.
 - B4. Unknown-parent placeholder as first-class resolvable node. ◗ store supports `isPlaceholder`; dedicated UI pending.
 - B5. **Reunion bulk-capture** flow (priority capture path).
-- B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father").
+- B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father"). ✅ "Raised by (household)" capture + belonging/descent split shown in person detail.
 
 ## Epic C — Cultural layer (Zulu)
 - C1. DescentEngine interface + **Zulu patrilineal config** (ADR-0002). ✅ done — `packages/descent-engine`.
