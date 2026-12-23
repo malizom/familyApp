@@ -14,6 +14,13 @@ export type LobolaStatus = "none" | "partial" | "full" | "contested";
 export type EndReason = "ongoing" | "death" | "divorce";
 
 /**
+ * Trust state of an edge. `user_confirmed` is what capture produces today;
+ * `elder_confirmed` is reserved for the phase-2 elder-verification model and
+ * is dormant for now. The engine does not read this.
+ */
+export type ConfirmationState = "unconfirmed" | "user_confirmed" | "elder_confirmed";
+
+/**
  * An affiliation "kind" is a lineage stream. Patrilineal clan ("clan"),
  * matrilineal clan/lineage ("abusua"), and the Akan patrilineal spiritual
  * line ("ntoro") are all kinds. Kept open (string) so new cultures add
@@ -42,6 +49,7 @@ export interface ParentChildEdge {
   parentId: string;
   childId: string;
   type: EdgeType;
+  confirmationState?: ConfirmationState; // dormant trust signal; engine ignores it
 }
 
 export interface Union {
@@ -51,6 +59,7 @@ export interface Union {
   type: UnionType;
   lobolaStatus: LobolaStatus;
   endReason?: EndReason;
+  houseId?: string | null; // izindlu: which house/branch this union anchors (engine ignores it)
   /**
    * For ukungena (levirate): the person on whose behalf the union is formed.
    * Children are regarded as this (usually deceased) person's, so this is the

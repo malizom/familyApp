@@ -43,6 +43,10 @@ function unionLabel(store: KinshipStore, u: Union): string {
   if (u.type === "ukungena" && u.onBehalfOfPersonId) {
     s += ` (for ${nameOf(store.getPerson(u.onBehalfOfPersonId))})`;
   }
+  if (u.houseId) {
+    const h = store.getHouse(u.houseId);
+    if (h) s += ` · ${h.label}`;
+  }
   return s;
 }
 
@@ -162,12 +166,15 @@ function UnionsModal({ visible, onClose }: { visible: boolean; onClose: () => vo
   const [utype, setUtype] = useState<UnionType>("marriage");
   const [lobola, setLobola] = useState<LobolaStatus>("full");
   const [onBehalf, setOnBehalf] = useState<string | null>(null);
+  const [houseId, setHouseId] = useState<string | null>(null);
+  const [houseLabel, setHouseLabel] = useState("");
 
   if (!store) return null;
   const people = store.listPeople();
   const unions = store.listUnions();
+  const houses = store.listHouses();
 
-  const reset = () => { setA(null); setB(null); setUtype("marriage"); setLobola("full"); setOnBehalf(null); };
+  const reset = () => { setA(null); setB(null); setUtype("marriage"); setLobola("full"); setOnBehalf(null); setHouseId(null); setHouseLabel(""); };
   const canSave = a && b && a !== b && (utype !== "ukungena" || !!onBehalf);
   const save = () => {
     if (!canSave) return;
@@ -177,6 +184,7 @@ function UnionsModal({ visible, onClose }: { visible: boolean; onClose: () => vo
       type: utype,
       lobolaStatus: lobola,
       onBehalfOfPersonId: utype === "ukungena" ? onBehalf : undefined,
+      houseId: houseId ?? undefined,
     });
     reset();
   };
@@ -214,6 +222,28 @@ function UnionsModal({ visible, onClose }: { visible: boolean; onClose: () => vo
           <MutedText>Levirate: children are regarded as this person's, so the clan follows their line — not the biological father's.</MutedText>
         </>
       )}
+
+      <Text style={styles.label}>House (izindlu, optional)</Text>
+      <View style={styles.chips}>
+        <Chip label="None" selected={houseId === null} onPress={() => setHouseId(null)} />
+        {houses.map((h) => <Chip key={h.id} label={h.label} selected={houseId === h.id} onPress={() => setHouseId(h.id)} />)}
+      </View>
+      <View style={styles.rowBtns}>
+        <TextInput
+          value={houseLabel}
+          onChangeText={setHouseLabel}
+          placeholder="New house (e.g. Great house)"
+          placeholderTextColor={colors.muted}
+          style={[styles.input, { flex: 1 }]}
+        />
+        <Pressable
+          style={styles.ghostBtn}
+          onPress={() => { const n = houseLabel.trim(); if (!n) return; const h = store.addHouse({ label: n }); setHouseId(h.id); setHouseLabel(""); }}
+        >
+          <Text style={styles.ghostBtnText}>Add house</Text>
+        </Pressable>
+      </View>
+      <MutedText>Houses (izindlu) are branches of a polygamous family — each wife anchors a house. Optional; tag a union to its house.</MutedText>
 
       <Pressable style={[styles.primaryBtn, !canSave && styles.btnDisabled]} onPress={save} disabled={!canSave}>
         <Text style={styles.primaryBtnText}>Add union</Text>

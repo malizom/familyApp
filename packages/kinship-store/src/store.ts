@@ -4,14 +4,22 @@ import type {
   ParentChildEdge,
   Union,
   EdgeType,
+  ConfirmationState,
 } from "@familyapp/descent-engine";
 import { genId } from "./ids";
+
+export interface House {
+  id: string;
+  label: string;
+  rank?: string; // e.g. great house / right-hand house (izindlu)
+}
 
 export interface KinshipSnapshot {
   version: 1;
   people: Person[];
   unions: Union[];
   edges: ParentChildEdge[];
+  houses: House[];
 }
 
 export type Unsubscribe = () => void;
@@ -26,6 +34,7 @@ export type Unsubscribe = () => void;
 export class KinshipStore implements GraphStore {
   private people = new Map<string, Person>();
   private unions = new Map<string, Union>();
+  private houses = new Map<string, House>();
   private edges: ParentChildEdge[] = [];
   private listeners = new Set<() => void>();
 
@@ -46,6 +55,12 @@ export class KinshipStore implements GraphStore {
   }
   listUnions(): Union[] {
     return [...this.unions.values()];
+  }
+  getHouse(id: string): House | undefined {
+    return this.houses.get(id);
+  }
+  listHouses(): House[] {
+    return [...this.houses.values()];
   }
   /** Edges where personId is the parent. */
   getChildEdges(parentId: string): ParentChildEdge[] {
@@ -76,13 +91,25 @@ export class KinshipStore implements GraphStore {
     return union;
   }
 
+  addHouse(input: Omit<House, "id"> & { id?: string }): House {
+    const house: House = { ...input, id: input.id ?? genId("hou") };
+    this.houses.set(house.id, house);
+    this.notify();
+    return house;
+  }
+
   /** Add a typed parent→child edge; idempotent for the same triple. */
-  addParentEdge(parentId: string, childId: string, type: EdgeType): ParentChildEdge {
+  addParentEdge(
+    parentId: string,
+    childId: string,
+    type: EdgeType,
+    confirmationState: ConfirmationState = "user_confirmed",
+  ): ParentChildEdge {
     const existing = this.edges.find(
       (e) => e.parentId === parentId && e.childId === childId && e.type === type,
     );
     if (existing) return existing;
-    const edge: ParentChildEdge = { parentId, childId, type };
+    const edge: ParentChildEdge = { parentId, childId, type, confirmationState };
     this.edges.push(edge);
     this.notify();
     return edge;
@@ -103,6 +130,7 @@ export class KinshipStore implements GraphStore {
       version: 1,
       people: this.listPeople(),
       unions: this.listUnions(),
+      houses: this.listHouses(),
       edges: [...this.edges],
     };
   }
@@ -113,6 +141,7 @@ export class KinshipStore implements GraphStore {
   loadSnapshot(snap: KinshipSnapshot): void {
     this.people = new Map(snap.people.map((p) => [p.id, p]));
     this.unions = new Map(snap.unions.map((u) => [u.id, u]));
+    this.houses = new Map((snap.houses ?? []).map((h) => [h.id, h]));
     this.edges = [...snap.edges];
     this.notify();
   }

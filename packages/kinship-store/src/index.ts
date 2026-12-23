@@ -6,6 +6,7 @@ export {
 } from "./store";
 export type {
   KinshipSnapshot,
+  House,
   PersistenceAdapter,
   Unsubscribe,
 } from "./store";
