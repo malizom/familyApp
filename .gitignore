@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp/
+.yarn/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Expo / React Native (anticipated — ADR-0004)
+.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+ios/Pods/
+android/.gradle/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp

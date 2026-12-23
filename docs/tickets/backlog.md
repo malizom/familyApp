@@ -1,0 +1,43 @@
+# Implementation Backlog (seeded from Scope Register v1)
+
+Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is accepted; order reflects dependency, not sprint planning. `[blocked]` = waiting on the stack decision.
+
+## Epic A — Foundations `[blocked on ADR-0004]`
+- A1. Repo tooling: client app skeleton, shared TS domain package, backend project, CI.
+- A2. Postgres schema from `docs/design-library/02-data-model.md` (Person, ParentChildEdge, Union, House, Culture, ClanLibraryEntry, Consent).
+- A3. Local store + sync engine spike (choose PowerSync / ElectricSQL / custom → follow-up ADR).
+- A4. Auth: phone-number OTP.
+
+## Epic B — Core graph & capture
+- B1. Person node CRUD (offline-first).
+- B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`.
+- B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu).
+- B4. Unknown-parent placeholder as first-class resolvable node.
+- B5. **Reunion bulk-capture** flow (priority capture path).
+- B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father").
+
+## Epic C — Cultural layer (Zulu)
+- C1. DescentEngine interface + **Zulu patrilineal config** (ADR-0002).
+- C2. Clan library (isibongo + izithakazelo) data + seed content.
+- C3. **Salutation card** with audio.
+- C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only.
+
+## Epic D — Map
+- D1. Global family map; person locations.
+- D2. Bridge-node linking across clusters.
+
+## Epic E — Discovery (online)
+- E1. AI link-hypothesis service (ranked candidates; never auto-commit).
+- E2. Discovery confirm flow → `user_confirmed`.
+
+## Epic F — Privacy / POPIA (cross-cutting, not last)
+- F1. Consent records for living subjects; capture before discovery processing.
+- F2. Privacy-gating of reason-for-arrangement.
+- F3. Data-subject rights (access/deletion) scaffolding.
+
+## Deferred to phase 2 (tracked, not scheduled)
+- Elder-verification model (standing, lobola-standing, conflict resolution) → `elder_confirmed` state.
+- Full blood-path marriage engine (upgrade the advisory).
+- Additional culture libraries (Xhosa, Shona, Sotho-Tswana, Akan/matrilineal).
+- Web client.
+- Full legal/custody layer.
