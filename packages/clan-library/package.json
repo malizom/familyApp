@@ -1,0 +1,19 @@
+{
+  "name": "@familyapp/clan-library",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed loader and view-model helpers over the culture seed data (clan praises / izithakazelo). Pure, backend- and framework-independent.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@familyapp/descent-engine": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

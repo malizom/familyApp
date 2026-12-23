@@ -28,6 +28,14 @@ This repository **is** the design library. Code is added only after the stack AD
 | `docs/design-library/` | Brief, architecture, data model, flows |
 | `docs/adr/` | Architecture Decision Records — one file per locked decision |
 | `docs/tickets/` | Implementation backlog (seeded from the scope register) |
+| `packages/descent-engine/` | Pure TS: pluggable descent engine + clan-pair advisory (tested) |
+| `packages/clan-library/` | Typed loader + view-models over the culture seed data (tested) |
+| `apps/mobile/` | Expo (React Native) client — offline preview slice |
+| `data/cultures/` | Clan / izithakazelo seed data (sourced, seed-unverified) |
+
+## Monorepo
+
+npm workspaces (`packages/*`, `apps/*`). From the root: `npm install`, then `npm test` (all packages) or `cd apps/mobile && npm run android`. The backend/Azure leg is not built yet — everything here runs with no backend.
 
 ## The core idea in one table
 

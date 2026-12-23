@@ -1,0 +1,12 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@familyapp/descent-engine": ["../../packages/descent-engine/src/index.ts"],
+      "@familyapp/clan-library": ["../../packages/clan-library/src/index.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

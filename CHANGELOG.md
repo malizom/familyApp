@@ -27,3 +27,9 @@ All notable changes to this project are recorded here.
 
 ### Decided — 2026-12-23
 - Client stack confirmed: **React Native + Expo (TypeScript)** (ADR-0004).
+
+### Added — 2026-12-23 — Mobile app (offline preview slice)
+- Monorepo via npm workspaces (`packages/*`, `apps/*`).
+- `packages/clan-library` — typed loader + view-models over the seed data (6 tests).
+- `apps/mobile` — Expo SDK 58 app: **Salutations** screen (reads the seed library) and **Clan check** screen (clan-pair advisory via the engine). Offline, no backend.
+- Verified: `tsc` clean, 18 package tests pass, and `expo export` bundles (609 modules). On-device visual QA still needs a simulator run.

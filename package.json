@@ -1,0 +1,14 @@
+{
+  "name": "familyapp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "African-first family-lineage and kin-discovery platform (monorepo).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

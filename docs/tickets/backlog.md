@@ -2,11 +2,11 @@
 
 Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is accepted; order reflects dependency, not sprint planning. `[blocked]` = waiting on the stack decision.
 
-## Epic A — Foundations `[blocked on ADR-0004]`
-- A1. Repo tooling: client app skeleton, shared TS domain package, backend project, CI.
-- A2. Postgres schema from `docs/design-library/02-data-model.md` (Person, ParentChildEdge, Union, House, Culture, ClanLibraryEntry, Consent).
-- A3. Local store + sync engine spike (choose PowerSync / ElectricSQL / custom → follow-up ADR).
-- A4. Auth: phone-number OTP.
+## Epic A — Foundations
+- A1. Repo tooling: client app skeleton, shared TS domain package, CI. ✅ monorepo (npm workspaces) + Expo app + two shared packages; `expo export` bundles.
+- A2. Postgres schema from `docs/design-library/02-data-model.md` (Person, ParentChildEdge, Union, House, Culture, ClanLibraryEntry, Consent). `[deferred with backend]`
+- A3. Local store + sync engine spike (choose PowerSync / ElectricSQL / custom → follow-up ADR). `[deferred with backend]`
+- A4. Auth: phone-number OTP. `[deferred with backend]`
 
 ## Epic B — Core graph & capture
 - B1. Person node CRUD (offline-first).
@@ -19,8 +19,8 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 ## Epic C — Cultural layer (Zulu)
 - C1. DescentEngine interface + **Zulu patrilineal config** (ADR-0002). ✅ done — `packages/descent-engine`.
 - C2. Clan library (isibongo + izithakazelo) data + seed content. ✅ seeded — `data/cultures/zulu/clans.json` (8 clans, sourced, seed-unverified). Expand/verify ongoing.
-- C3. **Salutation card** with audio.
-- C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only. ✅ done (engine-level; UI pending).
+- C3. **Salutation card** with audio. ✅ card done (offline, reads seed library); audio playback pending.
+- C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only. ✅ done (engine + advisory screen).
 
 ## Epic D — Map
 - D1. Global family map; person locations.
