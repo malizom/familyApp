@@ -5,6 +5,7 @@ import type {
   Union,
   EdgeType,
   ConfirmationState,
+  Place,
 } from "@familyapp/descent-engine";
 import { genId } from "./ids";
 
@@ -122,6 +123,16 @@ export class KinshipStore implements GraphStore {
     if (!existing) return undefined;
     const updated = { ...existing, ...patch, id };
     this.people.set(id, updated);
+    this.notify();
+    return updated;
+  }
+
+  /** Append a place to a person (diaspora map). */
+  addPlace(personId: string, place: Place): Person | undefined {
+    const existing = this.people.get(personId);
+    if (!existing) return undefined;
+    const updated = { ...existing, places: [...(existing.places ?? []), place] };
+    this.people.set(personId, updated);
     this.notify();
     return updated;
   }

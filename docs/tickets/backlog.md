@@ -23,8 +23,8 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only. ✅ done (engine + advisory screen).
 
 ## Epic D — Map
-- D1. Global family map; person locations.
-- D2. Bridge-node linking across clusters.
+- D1. Global family map; person locations. ◗ place capture per person + a Map tab grouping family by country/place (dependency-free); interactive pin-map lives in the web preview; native pin-map (react-native-maps) deferred.
+- D2. Bridge-node linking across clusters. ◗ surfaced in copy; visual bridge-linking pending.
 
 ## Epic E — Discovery (online)
 - E1. AI link-hypothesis service (ranked candidates; never auto-commit).

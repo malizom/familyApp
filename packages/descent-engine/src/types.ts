@@ -34,6 +34,15 @@ export interface AssertedAffiliation {
   value: string; // clan / totem / lineage identifier
 }
 
+/** A place a person is/was associated with — feeds the diaspora map. */
+export interface Place {
+  label: string; // town / area, e.g. "Mthatha"
+  country?: string;
+  lat?: number;
+  lng?: number;
+  current?: boolean; // where they are now, vs origin/historical
+}
+
 export interface Person {
   id: string;
   displayName?: string; // human label for capture/UI; the engine never reads it
@@ -44,6 +53,8 @@ export interface Person {
   bornUnderUnionId?: string | null;
   /** Directly-known lineage facts (e.g. a founder, or anyone whose clan is known). */
   assertedAffiliations?: AssertedAffiliation[];
+  /** Places this person is/was associated with (diaspora map). Engine ignores. */
+  places?: Place[];
 }
 
 export interface ParentChildEdge {

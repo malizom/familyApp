@@ -5,12 +5,14 @@ import { StoreProvider } from "./src/store/StoreProvider";
 import { FamilyScreen } from "./src/screens/FamilyScreen";
 import { SalutationScreen } from "./src/screens/SalutationScreen";
 import { AdvisoryScreen } from "./src/screens/AdvisoryScreen";
+import { MapScreen } from "./src/screens/MapScreen";
 import { colors, space, type } from "./src/ui/theme";
 
-type Tab = "family" | "salutation" | "advisory";
+type Tab = "family" | "map" | "salutation" | "advisory";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "family", label: "Family" },
+  { key: "map", label: "Map" },
   { key: "salutation", label: "Salutations" },
   { key: "advisory", label: "Clan check" },
 ];
@@ -31,6 +33,7 @@ export default function App() {
 
         <View style={styles.content}>
           {tab === "family" && <FamilyScreen />}
+          {tab === "map" && <MapScreen />}
           {tab === "salutation" && <SalutationScreen />}
           {tab === "advisory" && <AdvisoryScreen />}
         </View>

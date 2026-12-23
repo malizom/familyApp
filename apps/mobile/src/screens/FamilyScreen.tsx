@@ -444,6 +444,8 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
         Who raised someone shapes belonging — in the family view they're simply "family" — but it never changes the clan, which is read up the lineage (descent) from the born-under union. That's the point: carry one clan, live inside another.
       </MutedText>
 
+      <PlacesSection person={person} />
+
       <View style={styles.privacyBox}>
         <Text style={[styles.label, { marginTop: 0 }]}>Status</Text>
         <View style={styles.chips}>
@@ -508,6 +510,45 @@ function ResolvePlaceholder({ person }: { person: Person }) {
         {clans.map((c) => <Chip key={c} label={c} selected={clan === c} onPress={() => setClan(c)} />)}
       </View>
       <Pressable style={styles.primaryBtn} onPress={resolve}><Text style={styles.primaryBtnText}>Mark as resolved</Text></Pressable>
+    </View>
+  );
+}
+
+function PlacesSection({ person }: { person: Person }) {
+  const { store } = useKinship();
+  const [label, setLabel] = useState("");
+  const [country, setCountry] = useState("");
+  const [current, setCurrent] = useState(false);
+  if (!store) return null;
+
+  const places = person.places ?? [];
+  const add = () => {
+    const l = label.trim();
+    if (!l) return;
+    store.addPlace(person.id, { label: l, country: country.trim() || undefined, current });
+    setLabel("");
+    setCountry("");
+    setCurrent(false);
+  };
+
+  return (
+    <View style={styles.placesBox}>
+      <Text style={[styles.label, { marginTop: 0 }]}>Places</Text>
+      {places.length === 0 ? (
+        <MutedText>No places yet — where does this person live or come from?</MutedText>
+      ) : (
+        places.map((pl, i) => (
+          <Text key={i} style={type.body}>
+            📍 {pl.label}{pl.country ? `, ${pl.country}` : ""} {pl.current ? "· now" : ""}
+          </Text>
+        ))
+      )}
+      <TextInput value={label} onChangeText={setLabel} placeholder="Place (e.g. Mthatha)" placeholderTextColor={colors.muted} style={[styles.input, { marginTop: space.sm }]} />
+      <TextInput value={country} onChangeText={setCountry} placeholder="Country (optional)" placeholderTextColor={colors.muted} style={[styles.input, { marginTop: space.sm }]} />
+      <View style={[styles.chips, { marginTop: space.sm }]}>
+        <Chip label={current ? "Lives here now ✓" : "Lives here now"} selected={current} onPress={() => setCurrent(!current)} />
+      </View>
+      <Pressable style={styles.primaryBtn} onPress={add}><Text style={styles.primaryBtnText}>Add place</Text></Pressable>
     </View>
   );
 }
@@ -612,6 +653,10 @@ const styles = StyleSheet.create({
   },
   consentBanner: {
     marginTop: space.md, backgroundColor: colors.warnSoft, borderRadius: radius.md,
+    padding: space.md, borderWidth: 1, borderColor: colors.line,
+  },
+  placesBox: {
+    marginTop: space.lg, backgroundColor: colors.surface, borderRadius: radius.md,
     padding: space.md, borderWidth: 1, borderColor: colors.line,
   },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
