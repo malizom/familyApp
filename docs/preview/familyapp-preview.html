@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>familyApp — screen preview</title>
+<style>
+  :root{
+    --bg:#FBF7F0; --surface:#FFFFFF; --ink:#2A1E14; --muted:#7A6A58;
+    --accent:#B45309; --accentSoft:#FDEBD2; --line:#E7DDCF;
+    --ok:#15803D; --okSoft:#DCFCE7; --caution:#B91C1C; --cautionSoft:#FDE2E2;
+    --warn:#9A6B00; --warnSoft:#FEF3C7;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#EFE7DA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 12px}
+  .note{max-width:380px;text-align:center;font-size:12.5px;color:#6b5d4c;line-height:1.5}
+  .phone{width:380px;max-width:100%;height:760px;background:var(--bg);border-radius:34px;overflow:hidden;
+         box-shadow:0 18px 50px rgba(0,0,0,.28);border:10px solid #15100b;display:flex;flex-direction:column;position:relative}
+  .header{padding:16px 18px 8px}
+  .title{font-size:23px;font-weight:700;margin:0}
+  .muted{font-size:13px;color:var(--muted);margin:0}
+  .content{flex:1;overflow-y:auto;position:relative}
+  .clanrow{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;scrollbar-width:none}
+  .clanrow::-webkit-scrollbar{display:none}
+  .pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px;white-space:nowrap;cursor:pointer;color:var(--ink);user-select:none}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .body{padding:0 18px 90px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .clan-title{font-size:23px;font-weight:700;margin:0}
+  .badges{display:flex;gap:8px;margin-top:12px}
+  .badge{align-self:flex-start;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;display:inline-block}
+  .badge.accent{background:var(--accentSoft);color:var(--accent)}
+  .badge.ok{background:var(--okSoft);color:var(--ok)}
+  .badge.warn{background:var(--warnSoft);color:var(--warn)}
+  .badge.caution{background:var(--cautionSoft);color:var(--caution)}
+  .praise{margin-top:16px;border-left:3px solid var(--accent);padding-left:12px;display:flex;flex-direction:column;gap:4px}
+  .praise p{margin:0;font-size:17px;line-height:1.55}
+  .audio{margin-top:16px;font-size:13px;color:var(--muted)}
+  .foot{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .tabbar{display:flex;border-top:1px solid var(--line);background:var(--surface)}
+  .tabbtn{flex:1;text-align:center;padding:12px 0;font-size:14px;color:var(--muted);cursor:pointer;position:relative;user-select:none}
+  .tabbtn.active{color:var(--accent);font-weight:700}
+  .tabbtn.active::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5px;width:26px;height:3px;border-radius:2px;background:var(--accent)}
+  .label{font-weight:600;font-size:15px;margin:14px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .section-h{font-size:18px;font-weight:700;margin:0}
+  .hr{height:12px}
+  input.text{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink);background:var(--surface)}
+  .btn{margin-top:18px;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px;width:100%;font-size:16px;font-weight:700;cursor:pointer}
+  .link{color:var(--accent);font-weight:600;cursor:pointer;font-size:13px}
+  .prow{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer}
+  .headrow{display:flex;align-items:baseline;justify-content:space-between;padding-top:14px}
+  .cand{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:8px;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="note">Web preview of the familyApp screens — built from the real Zulu seed data and the same patrilineal clan rule the engine uses. The shipping client is React Native; this is a visual mock for review.</div>
+  <div class="phone">
+    <div class="header">
+      <p class="title">familyApp</p>
+      <p class="muted">Zulu · offline preview</p>
+    </div>
+    <div class="content" id="content"></div>
+    <div class="tabbar">
+      <div class="tabbtn active" id="tab-fam" onclick="setTab('fam')">Family</div>
+      <div class="tabbtn" id="tab-sal" onclick="setTab('sal')">Salutations</div>
+      <div class="tabbtn" id="tab-adv" onclick="setTab('adv')">Clan check</div>
+    </div>
+  </div>
+
+<script>
+const CLANS = [
+  {clanName:"Buthelezi",aliases:["Shenge"],izithakazelo:["Shenge","Sokwalisa","Mnyamana kaNgqengelele","Ndabezitha","BakaPhungashe","Sondiya","Mnandi ngamondi"],completeness:"full",sources:1},
+  {clanName:"Cele",aliases:[],izithakazelo:["Mthimkhulu","Bhidla","Ndosi"],completeness:"praise-names",sources:1},
+  {clanName:"Dlamini",aliases:[],izithakazelo:["Lukhele","Mafu","Mlangeni"],completeness:"praise-names",sources:1},
+  {clanName:"Khumalo",aliases:["Mabaso"],izithakazelo:["Mzilikazi kaMashobana","Lobengula kaMzilikazi","Zikode kaMkhatshwa","Nin' abakwaNkomo","Maqhaw' amakhulu!"],completeness:"partial",sources:2},
+  {clanName:"Mkhize",aliases:[],izithakazelo:["Bhambatha","Mphemba","Ntuli"],completeness:"praise-names",sources:1},
+  {clanName:"Mthembu",aliases:["Mvelase"],izithakazelo:["Nodumehlezi kaMenzi","Mvelase owavela eLangeni","Mgazi phakathi kwaGuda","Wena kaKhondlo kaPhakathwayo","Ndaba kaBheje"],completeness:"full",sources:1},
+  {clanName:"Ndlovu",aliases:[],izithakazelo:["Gatsheni","Jobe","Mahlabathini"],completeness:"praise-names",sources:1},
+  {clanName:"Zulu",aliases:[],izithakazelo:["Ndabezitha","Zulu kaMalandela ngokulandela izinkomo zamadoda","Zulu omnyama ondlela zimhlophe","Wena kaPhunga noMageba","Wena kaMjokwane kaNdaba","Wena wenkayishana kaMenzi eyaphuza umlaza ngameva","S'thuli sikaNdaba","S'thuli sikaNkombane","Wena kasihhawuhhawu siyinkondlo bayikhuzile ngoba ikhuzwe abaphansi nabaphezulu","Wena kanogwaja omuhle ngomlenze","Wena kaMbambelashoba","Ndabezitha!"],completeness:"full",sources:1},
+];
+const clanNames = CLANS.map(c=>c.clanName);
+const toneFor = c => c==="full" ? "ok" : "warn";
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+let tab="fam", selClan="Buthelezi", advA=null, advB=null;
+
+/* ---------- FAMILY (capture) ---------- */
+let fam=[], selected=null, famName="", famSex="unknown", famClan=null;
+const byId = id => fam.find(p=>p.id===id);
+function genId(){ return "p"+Math.random().toString(36).slice(2,7); }
+// patrilineal walk: up the father line until an asserted clan (mirrors the engine's no-union path)
+function clanFor(id){
+  let cur=byId(id), guard=0;
+  while(cur && guard++<60){
+    if(cur.clan) return {value:cur.clan, prov:false};
+    if(!cur.fatherId) return {value:null};
+    cur = byId(cur.fatherId);
+  }
+  return {value:null};
+}
+function addPerson(){
+  const p={id:genId(), name:(famName||"").trim(), sex:famSex, clan:famClan, fatherId:null, motherId:null};
+  fam.push(p); famName=""; famSex="unknown"; famClan=null; render();
+}
+function linkParent(childId,parentId){
+  const parent=byId(parentId);
+  if(parent.sex==="female") byId(childId).motherId=parentId; else byId(childId).fatherId=parentId;
+  render();
+}
+function loadExample(){
+  fam=[];
+  const gf={id:genId(),name:"Mdala (grandfather)",sex:"male",clan:"Mdletshe",fatherId:null,motherId:null};
+  const f ={id:genId(),name:"Sipho (father)",sex:"male",clan:null,fatherId:gf.id,motherId:null};
+  const c ={id:genId(),name:"Thandeka",sex:"female",clan:null,fatherId:f.id,motherId:null};
+  fam=[gf,f,c]; selected=null; render();
+}
+
+function badgeFor(info){
+  if(!info.value) return '<span class="badge warn">clan unknown</span>';
+  return `<span class="badge ${info.prov?'warn':'ok'}">${esc(info.value)}</span>`;
+}
+
+function familyList(){
+  const pills = (vals,sel,fn)=>vals.map(v=>`<span class="pill ${sel===v?'active':''}" onclick="${fn}('${v}')">${v}</span>`).join("");
+  const peopleHtml = fam.length? fam.map(p=>`
+      <div class="prow" onclick="openDetail('${p.id}')">
+        <div><div style="font-size:15px">${esc(p.name)||"Unnamed"}</div><div class="muted">${p.sex}</div></div>
+        ${badgeFor(clanFor(p.id))}
+      </div>`).join("") :
+      `<div class="card" style="margin-top:12px"><div style="font-size:15px">No one here yet.</div><div class="muted" style="margin-top:4px">Add yourself first, then add parents and relatives. Saved on this device, works offline.</div></div>`;
+  return `
+    <div class="body">
+      <div class="headrow"><span class="section-h">Your family</span><span class="muted">${fam.length} people &nbsp;·&nbsp; <span class="link" onclick="loadExample()">Load example</span></span></div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="label" style="margin-top:0">Add person</div>
+        <input class="text" placeholder="Name e.g. Thandeka" value="${esc(famName)}" oninput="famName=this.value">
+        <div class="label">Sex</div>
+        <div class="chips">${pills(["male","female","unknown"],famSex,"setFamSex")}</div>
+        <div class="label">Clan (only if directly known)</div>
+        <div class="chips"><span class="pill ${famClan===null?'active':''}" onclick="setFamClan('')">Unknown</span>${clanNames.map(c=>`<span class="pill ${famClan===c?'active':''}" onclick="setFamClan('${c}')">${c}</span>`).join("")}</div>
+        <button class="btn" onclick="addPerson()">Save person</button>
+      </div>
+
+      <div class="label">People</div>
+      ${peopleHtml}
+    </div>`;
+}
+
+function familyDetail(id){
+  const p=byId(id); const info=clanFor(id);
+  const parents=[p.fatherId,p.motherId].filter(Boolean).map(pid=>{const pp=byId(pid);return `• ${esc(pp.name)||"Unnamed"} <span class="muted">(${pp.sex})</span>`;}).join("<br>") || '<span class="muted">No parents linked yet.</span>';
+  const cands=fam.filter(x=>x.id!==id && x.id!==p.fatherId && x.id!==p.motherId);
+  const candHtml = cands.length? cands.map(x=>`<div class="cand" onclick="linkParent('${id}','${x.id}')"><span>${esc(x.name)||"Unnamed"}</span><span class="muted">${x.sex} · tap to link</span></div>`).join("") : '<span class="muted">Add more people first, then link them as parents.</span>';
+  return `
+    <div class="body">
+      <div style="padding-top:14px"><span class="link" onclick="closeDetail()">‹ Back</span></div>
+      <div class="card" style="margin-top:10px">
+        <div class="clan-title">${esc(p.name)||"Unnamed"}</div>
+        <div class="badges">${badgeFor(info)}</div>
+        <div class="label">Parents</div>
+        <div style="font-size:15px;line-height:1.6">${parents}</div>
+        <div class="label">Add a parent</div>
+        ${candHtml}
+        <div class="foot">Clan is read up the lineage (descent), not from who raised someone. Links here are genetic; unions, lobola and foster links come later.</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- SALUTATIONS ---------- */
+function salutationView(){
+  const tabs = CLANS.map(c=>`<span class="pill ${c.clanName===selClan?'active':''}" onclick="pickClan('${c.clanName}')">${c.clanName}</span>`).join("");
+  const c = CLANS.find(x=>x.clanName===selClan);
+  const lines = c.izithakazelo.map(l=>`<p>${esc(l)}</p>`).join("");
+  const aliases = c.aliases.length? `<p class="muted" style="margin-top:4px">also: ${c.aliases.join(", ")}</p>`:"";
+  return `
+    <div class="clanrow">${tabs}</div>
+    <div class="body" style="padding-top:0">
+      <div class="card">
+        <p class="clan-title">${c.clanName}</p>${aliases}
+        <div class="badges"><span class="badge accent">izithakazelo</span><span class="badge ${toneFor(c.completeness)}">${c.completeness}</span></div>
+        <div class="praise">${lines}</div>
+        <div class="audio">Audio recording coming soon</div>
+        <div class="foot">Seed text, not yet elder-verified. Wording varies by family and region. Source${c.sources>1?'s':''}: ${c.sources}.</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- CLAN CHECK ---------- */
+function advisoryView(){
+  const chipRow=(who,sel)=>CLANS.map(c=>`<span class="pill ${sel===c.clanName?'active':''}" onclick="pickAdv('${who}','${c.clanName}')">${c.clanName}</span>`).join("");
+  let result="";
+  if(advA&&advB){
+    const share=advA===advB;
+    const badge=share?`<span class="badge caution">Shared clan</span>`:`<span class="badge ok">No shared clan found</span>`;
+    const msg=share
+      ? `These two share a clan (${advA}). In many cultures this means they are regarded as kin and customarily may not marry. This is advisory and cultural context only — not a ruling. Confirm with family elders.`
+      : `No shared clan was found between these two on the recorded lineage. This is advisory only and does not confirm the absence of a blood relationship; a traced blood-path check is not yet available.`;
+    result=`<div class="card" style="margin-top:20px">${badge}<p style="margin-top:12px;font-size:15px;line-height:1.5">${msg}</p></div>`;
+  }
+  return `
+    <div class="body" style="padding-top:16px">
+      <p class="section-h">Clan-pair advisory</p>
+      <p class="muted" style="margin:4px 0 8px">Pick two people's clans to see whether they are regarded as clan-kin. Advisory only — not a ruling.</p>
+      <div class="label">Person A — clan</div><div class="chips">${chipRow('A',advA)}</div>
+      <div class="label">Person B — clan</div><div class="chips">${chipRow('B',advB)}</div>
+      ${result}
+      <div class="foot" style="border:0;margin-top:20px;padding:0">Reads inherited clan only (descent), never household. The full blood-path check arrives in a later phase; confirm with family elders.</div>
+    </div>`;
+}
+
+function render(){
+  let html="";
+  if(tab==="fam") html = selected? familyDetail(selected) : familyList();
+  else if(tab==="sal") html = salutationView();
+  else html = advisoryView();
+  document.getElementById("content").innerHTML = html;
+  for(const t of ["fam","sal","adv"]) document.getElementById("tab-"+t).className="tabbtn"+(tab===t?" active":"");
+}
+function setTab(t){tab=t;selected=null;render()}
+function pickClan(n){selClan=n;render()}
+function pickAdv(w,n){ if(w==='A')advA=n; else advB=n; render()}
+function setFamSex(s){famSex=s;render()}
+function setFamClan(c){famClan=c===""?null:c;render()}
+function openDetail(id){selected=id;render()}
+function closeDetail(){selected=null;render()}
+render();
+</script>
+</body>
+</html>
