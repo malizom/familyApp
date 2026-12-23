@@ -13,25 +13,43 @@ import {
   zuluCulture,
   type Person,
   type Sex,
+  type Union,
+  type UnionType,
+  type LobolaStatus,
 } from "@familyapp/descent-engine";
 import { listClans } from "@familyapp/clan-library";
+import type { KinshipStore } from "@familyapp/kinship-store";
 import { useKinship } from "../store/StoreProvider";
-import { Card, Badge, Chip, MutedText } from "../ui/components";
+import { Badge, Chip, MutedText } from "../ui/components";
 import { colors, radius, space, type } from "../ui/theme";
 
 const SEXES: Sex[] = ["male", "female", "unknown"];
+const UNION_TYPES: UnionType[] = ["marriage", "ukungena", "cohabitation"];
+const LOBOLA: LobolaStatus[] = ["none", "partial", "full", "contested"];
+
 const nameOf = (p?: Person) => p?.displayName?.trim() || "Unnamed";
 
-function clanInfo(store: ReturnType<typeof useKinship>["store"], id: string) {
+function clanInfo(store: KinshipStore | null, id: string) {
   if (!store) return { label: "—", tone: "neutral" as const };
   const aff = computeAffiliations(id, zuluCulture, store).find((a) => a.kind === "clan");
   if (!aff || aff.value === null) return { label: "clan unknown", tone: "warn" as const };
   return { label: aff.value, tone: aff.provisional ? ("warn" as const) : ("ok" as const) };
 }
 
+function unionLabel(store: KinshipStore, u: Union): string {
+  const a = nameOf(store.getPerson(u.partnerAId));
+  const b = nameOf(store.getPerson(u.partnerBId));
+  let s = `${a} & ${b} — ${u.type}, lobola ${u.lobolaStatus}`;
+  if (u.type === "ukungena" && u.onBehalfOfPersonId) {
+    s += ` (for ${nameOf(store.getPerson(u.onBehalfOfPersonId))})`;
+  }
+  return s;
+}
+
 export function FamilyScreen() {
   const { store } = useKinship();
   const [addOpen, setAddOpen] = useState(false);
+  const [unionsOpen, setUnionsOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   if (!store) {
@@ -50,14 +68,19 @@ export function FamilyScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.headRow}>
           <Text style={type.heading}>Your family</Text>
-          <Text style={type.muted}>{people.length} people</Text>
+          <Text style={type.muted}>
+            {people.length} people ·{" "}
+            <Text style={styles.link} onPress={() => setUnionsOpen(true)}>
+              Unions ({store.listUnions().length})
+            </Text>
+          </Text>
         </View>
 
         {people.length === 0 && (
-          <Card style={{ marginTop: space.md }}>
+          <View style={styles.card}>
             <Text style={type.body}>No one here yet.</Text>
             <MutedText>Add yourself first, then add parents and relatives. Everything is saved on this device and works offline.</MutedText>
-          </Card>
+          </View>
         )}
 
         {people.map((p) => {
@@ -79,10 +102,8 @@ export function FamilyScreen() {
       </Pressable>
 
       <AddPersonModal visible={addOpen} onClose={() => setAddOpen(false)} />
-      <PersonDetailModal
-        person={detailPerson}
-        onClose={() => setDetailId(null)}
-      />
+      <UnionsModal visible={unionsOpen} onClose={() => setUnionsOpen(false)} />
+      <PersonDetailModal person={detailPerson} onClose={() => setDetailId(null)} />
     </View>
   );
 }
@@ -94,11 +115,7 @@ function AddPersonModal({ visible, onClose }: { visible: boolean; onClose: () =>
   const [clan, setClan] = useState<string | null>(null);
   const clans = listClans().map((c) => c.clanName);
 
-  const reset = () => {
-    setName("");
-    setSex("unknown");
-    setClan(null);
-  };
+  const reset = () => { setName(""); setSex("unknown"); setClan(null); };
   const save = () => {
     store?.addPerson({
       displayName: name.trim() || undefined,
@@ -112,33 +129,89 @@ function AddPersonModal({ visible, onClose }: { visible: boolean; onClose: () =>
   return (
     <Sheet visible={visible} title="Add person" onClose={() => { reset(); onClose(); }}>
       <Text style={styles.label}>Name</Text>
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        placeholder="e.g. Thandeka"
-        placeholderTextColor={colors.muted}
-        style={styles.input}
-      />
+      <TextInput value={name} onChangeText={setName} placeholder="e.g. Thandeka" placeholderTextColor={colors.muted} style={styles.input} />
 
       <Text style={styles.label}>Sex</Text>
       <View style={styles.chips}>
-        {SEXES.map((s) => (
-          <Chip key={s} label={s} selected={sex === s} onPress={() => setSex(s)} />
-        ))}
+        {SEXES.map((s) => <Chip key={s} label={s} selected={sex === s} onPress={() => setSex(s)} />)}
       </View>
 
-      <Text style={styles.label}>Clan (if known)</Text>
+      <Text style={styles.label}>Clan (if directly known)</Text>
       <View style={styles.chips}>
         <Chip label="Unknown" selected={clan === null} onPress={() => setClan(null)} />
-        {clans.map((c) => (
-          <Chip key={c} label={c} selected={clan === c} onPress={() => setClan(c)} />
-        ))}
+        {clans.map((c) => <Chip key={c} label={c} selected={clan === c} onPress={() => setClan(c)} />)}
       </View>
-      <MutedText>Set a clan only when it's directly known (e.g. a founder). For everyone else, link a parent and the clan is worked out automatically.</MutedText>
+      <MutedText>Set a clan only when it's directly known (e.g. a founder). For everyone else, link a parent or a union and the clan is worked out automatically.</MutedText>
 
-      <Pressable style={styles.primaryBtn} onPress={save}>
-        <Text style={styles.primaryBtnText}>Save</Text>
+      <Pressable style={styles.primaryBtn} onPress={save}><Text style={styles.primaryBtnText}>Save</Text></Pressable>
+    </Sheet>
+  );
+}
+
+function UnionsModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { store } = useKinship();
+  const [a, setA] = useState<string | null>(null);
+  const [b, setB] = useState<string | null>(null);
+  const [utype, setUtype] = useState<UnionType>("marriage");
+  const [lobola, setLobola] = useState<LobolaStatus>("full");
+  const [onBehalf, setOnBehalf] = useState<string | null>(null);
+
+  if (!store) return null;
+  const people = store.listPeople();
+  const unions = store.listUnions();
+
+  const reset = () => { setA(null); setB(null); setUtype("marriage"); setLobola("full"); setOnBehalf(null); };
+  const canSave = a && b && a !== b && (utype !== "ukungena" || !!onBehalf);
+  const save = () => {
+    if (!canSave) return;
+    store.addUnion({
+      partnerAId: a as string,
+      partnerBId: b as string,
+      type: utype,
+      lobolaStatus: lobola,
+      onBehalfOfPersonId: utype === "ukungena" ? onBehalf : undefined,
+    });
+    reset();
+  };
+
+  return (
+    <Sheet visible={visible} title="Unions" onClose={() => { reset(); onClose(); }}>
+      {unions.length > 0 && (
+        <>
+          <Text style={styles.label}>Recorded unions</Text>
+          {unions.map((u) => (
+            <Text key={u.id} style={[type.body, { marginBottom: space.xs }]}>• {unionLabel(store, u)}</Text>
+          ))}
+        </>
+      )}
+
+      <Text style={[styles.label, { marginTop: space.lg }]}>New union — partner A</Text>
+      <PeopleChips people={people} selected={a} onSelect={setA} />
+      <Text style={styles.label}>Partner B</Text>
+      <PeopleChips people={people} selected={b} onSelect={setB} exclude={a} />
+
+      <Text style={styles.label}>Type</Text>
+      <View style={styles.chips}>
+        {UNION_TYPES.map((t) => <Chip key={t} label={t} selected={utype === t} onPress={() => setUtype(t)} />)}
+      </View>
+
+      <Text style={styles.label}>Lobola (bridewealth)</Text>
+      <View style={styles.chips}>
+        {LOBOLA.map((l) => <Chip key={l} label={l} selected={lobola === l} onPress={() => setLobola(l)} />)}
+      </View>
+
+      {utype === "ukungena" && (
+        <>
+          <Text style={styles.label}>On behalf of (deceased husband)</Text>
+          <PeopleChips people={people} selected={onBehalf} onSelect={setOnBehalf} />
+          <MutedText>Levirate: children are regarded as this person's, so the clan follows their line — not the biological father's.</MutedText>
+        </>
+      )}
+
+      <Pressable style={[styles.primaryBtn, !canSave && styles.btnDisabled]} onPress={save} disabled={!canSave}>
+        <Text style={styles.primaryBtnText}>Add union</Text>
       </Pressable>
+      <MutedText>After creating a union, open a person and set which union they were born under — that's what drives their clan.</MutedText>
     </Sheet>
   );
 }
@@ -148,21 +221,30 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
   if (!store || !person) return null;
 
   const info = clanInfo(store, person.id);
-  const parentEdges = store
-    .getParentEdges(person.id)
-    .filter((e) => e.type === "genetic" || e.type === "lineage");
+  const parentEdges = store.getParentEdges(person.id).filter((e) => e.type === "genetic" || e.type === "lineage");
   const parentIds = new Set(parentEdges.map((e) => e.parentId));
-  const candidates = store
-    .listPeople()
-    .filter((p) => p.id !== person.id && !parentIds.has(p.id));
+  const candidates = store.listPeople().filter((p) => p.id !== person.id && !parentIds.has(p.id));
+  const unions = store.listUnions();
 
   return (
     <Sheet visible={!!person} title={nameOf(person)} onClose={onClose}>
-      <View style={{ marginBottom: space.md }}>
-        <Badge label={info.label} tone={info.tone} />
-      </View>
+      <View style={{ marginBottom: space.md }}><Badge label={info.label} tone={info.tone} /></View>
 
-      <Text style={styles.label}>Parents</Text>
+      <Text style={styles.label}>Born under union</Text>
+      <View style={styles.chips}>
+        <Chip label="None" selected={!person.bornUnderUnionId} onPress={() => store.updatePerson(person.id, { bornUnderUnionId: null })} />
+        {unions.map((u) => (
+          <Chip
+            key={u.id}
+            label={unionLabel(store, u)}
+            selected={person.bornUnderUnionId === u.id}
+            onPress={() => store.updatePerson(person.id, { bornUnderUnionId: u.id })}
+          />
+        ))}
+      </View>
+      {unions.length === 0 && <MutedText>No unions yet — create one from the Unions button on the family screen.</MutedText>}
+
+      <Text style={[styles.label, { marginTop: space.lg }]}>Parents</Text>
       {parentEdges.length === 0 && <MutedText>No parents linked yet.</MutedText>}
       {parentEdges.map((e) => {
         const parent = store.getPerson(e.parentId);
@@ -178,25 +260,40 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
         <MutedText>Add more people first, then link them as parents.</MutedText>
       ) : (
         candidates.map((p) => (
-          <Pressable
-            key={p.id}
-            style={styles.candidate}
-            onPress={() => store.addParentEdge(p.id, person.id, "genetic")}
-          >
+          <Pressable key={p.id} style={styles.candidate} onPress={() => store.addParentEdge(p.id, person.id, "genetic")}>
             <Text style={type.body}>{nameOf(p)}</Text>
             <Text style={type.muted}>{p.sex} · tap to link</Text>
           </Pressable>
         ))
       )}
 
-      <MutedText>
-        Clan is read up the lineage (descent), not from who raised someone. Links here are genetic; unions, lobola and foster/rearing links come later.
-      </MutedText>
+      <MutedText>Clan is read up the lineage (descent), set by the born-under union's rules — not by who raised someone.</MutedText>
     </Sheet>
   );
 }
 
-/** A simple bottom-sheet-style modal. */
+function PeopleChips({
+  people,
+  selected,
+  onSelect,
+  exclude,
+}: {
+  people: Person[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+  exclude?: string | null;
+}) {
+  const list = people.filter((p) => p.id !== exclude);
+  if (list.length === 0) return <MutedText>Add people first.</MutedText>;
+  return (
+    <View style={styles.chips}>
+      {list.map((p) => (
+        <Chip key={p.id} label={nameOf(p)} selected={selected === p.id} onPress={() => onSelect(p.id)} />
+      ))}
+    </View>
+  );
+}
+
 function Sheet({
   visible,
   title,
@@ -214,9 +311,7 @@ function Sheet({
         <View style={styles.sheet}>
           <View style={styles.sheetHead}>
             <Text style={type.heading}>{title}</Text>
-            <Pressable onPress={onClose} hitSlop={10}>
-              <Text style={styles.close}>Done</Text>
-            </Pressable>
+            <Pressable onPress={onClose} hitSlop={10}><Text style={styles.close}>Done</Text></Pressable>
           </View>
           <ScrollView contentContainerStyle={{ paddingBottom: space.xl }}>{children}</ScrollView>
         </View>
@@ -230,70 +325,35 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   body: { padding: space.lg, paddingBottom: 96 },
   headRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
+  link: { color: colors.accent, fontWeight: "600" },
+  card: {
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
+    borderRadius: radius.lg, padding: space.lg, marginTop: space.md,
+  },
   personRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    padding: space.md,
-    marginTop: space.sm,
+    flexDirection: "row", alignItems: "center", backgroundColor: colors.surface,
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: space.md, marginTop: space.sm,
   },
   fab: {
-    position: "absolute",
-    right: space.lg,
-    bottom: space.lg,
-    backgroundColor: colors.accent,
-    borderRadius: radius.pill,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    elevation: 3,
+    position: "absolute", right: space.lg, bottom: space.lg, backgroundColor: colors.accent,
+    borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.md, elevation: 3,
   },
   fabText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   label: { ...type.body, fontWeight: "600", marginTop: space.md, marginBottom: space.sm },
   input: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    fontSize: 16,
-    color: colors.ink,
-    backgroundColor: colors.surface,
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.md,
+    paddingHorizontal: space.md, paddingVertical: space.sm, fontSize: 16, color: colors.ink, backgroundColor: colors.surface,
   },
   chips: { flexDirection: "row", flexWrap: "wrap" },
-  primaryBtn: {
-    marginTop: space.xl,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingVertical: space.md,
-    alignItems: "center",
-  },
+  primaryBtn: { marginTop: space.xl, backgroundColor: colors.accent, borderRadius: radius.md, paddingVertical: space.md, alignItems: "center" },
+  btnDisabled: { opacity: 0.4 },
   primaryBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
   candidate: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    padding: space.md,
-    marginBottom: space.sm,
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, padding: space.md, marginBottom: space.sm,
   },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
-  sheet: {
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.lg,
-    maxHeight: "88%",
-  },
-  sheetHead: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: space.sm,
-  },
+  sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.lg, maxHeight: "88%" },
+  sheetHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space.sm },
   close: { color: colors.accent, fontWeight: "700", fontSize: 15 },
 });
