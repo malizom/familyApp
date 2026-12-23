@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "culture": "zulu",
+    "descentDirection": "patrilineal",
+    "exogamousKind": "clan",
+    "status": "seed-unverified",
+    "generated": "2026-12-23",
+    "caveat": "SEED DATA. Izithakazelo wording, length and order vary by family and region; these are forms recorded by the cited public sources, not a single authoritative version. No praise line here was invented. Every entry requires confirmation by family elders before it is treated as authoritative in-app (this mirrors the platform's own elder-verification model, deferred to phase 2). 'completeness' flags how full each entry is.",
+    "schema": {
+      "clanName": "primary isibongo (clan/surname)",
+      "aliases": "related surnames sharing this clan",
+      "izithakazelo": "praise lines, verbatim in isiZulu",
+      "meanings": "optional per-line English gloss where a source gave one",
+      "completeness": "full | praise-names | partial",
+      "verificationStatus": "seed-unverified until an elder confirms",
+      "audioAssetId": "null until a recording is attached (ClanLibraryEntry.audio_asset_id)",
+      "sources": "public URLs the text was taken from"
+    }
+  },
+  "entries": [
+    {
+      "clanName": "Zulu",
+      "aliases": [],
+      "izithakazelo": [
+        "Ndabezitha",
+        "Zulu kaMalandela ngokulandela izinkomo zamadoda",
+        "Zulu omnyama ondlela zimhlophe",
+        "Wena kaPhunga noMageba",
+        "Wena kaMjokwane kaNdaba",
+        "Wena wenkayishana kaMenzi eyaphuza umlaza ngameva",
+        "S'thuli sikaNdaba",
+        "S'thuli sikaNkombane",
+        "Wena kasihhawuhhawu siyinkondlo bayikhuzile ngoba ikhuzwe abaphansi nabaphezulu",
+        "Wena kanogwaja omuhle ngomlenze",
+        "Wena kaMbambelashoba",
+        "Ndabezitha!"
+      ],
+      "completeness": "full",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "sources": ["https://theclannames.co.za/zulu-clan-names/zulu/"]
+    },
+    {
+      "clanName": "Mthembu",
+      "aliases": ["Mvelase"],
+      "izithakazelo": [
+        "Nodumehlezi kaMenzi",
+        "Mvelase owavela eLangeni",
+        "Mgazi phakathi kwaGuda",
+        "Wena kaKhondlo kaPhakathwayo",
+        "Ndaba kaBheje"
+      ],
+      "meanings": {
+        "Nodumehlezi kaMenzi": "Nodumehlezi of Menzi",
+        "Mvelase owavela eLangeni": "Mvelase who came from eLangeni",
+        "Mgazi phakathi kwaGuda": "Mgazi within Guda",
+        "Wena kaKhondlo kaPhakathwayo": "You of Khondlo of Phakathwayo",
+        "Ndaba kaBheje": "Ndaba son of Bheje"
+      },
+      "completeness": "full",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "sources": ["https://clanname.co.za/mthembu-clan-names/"]
+    },
+    {
+      "clanName": "Buthelezi",
+      "aliases": ["Shenge"],
+      "izithakazelo": [
+        "Shenge",
+        "Sokwalisa",
+        "Mnyamana kaNgqengelele",
+        "Ndabezitha",
+        "BakaPhungashe",
+        "Sondiya",
+        "Mnandi ngamondi"
+      ],
+      "completeness": "full",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "notes": "Source could not confirm the meanings of several lines.",
+      "sources": ["https://www.iamazanian.co.za/buthelezi/"]
+    },
+    {
+      "clanName": "Khumalo",
+      "aliases": ["Mabaso"],
+      "izithakazelo": [
+        "Mzilikazi kaMashobana",
+        "Lobengula kaMzilikazi",
+        "Zikode kaMkhatshwa",
+        "Nin' abakwaNkomo",
+        "Maqhaw' amakhulu!"
+      ],
+      "completeness": "partial",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "notes": "Key figures and the closing line only; the full ordered praise is not yet captured.",
+      "sources": [
+        "https://zuluring.blogspot.com/2011/04/khumalo.html",
+        "https://izithakazelo.blog/khumalo-izithakazelo/"
+      ]
+    },
+    {
+      "clanName": "Ndlovu",
+      "aliases": [],
+      "izithakazelo": ["Gatsheni", "Jobe", "Mahlabathini"],
+      "completeness": "praise-names",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "notes": "Short praise names only; full izithakazelo not yet captured.",
+      "sources": ["https://theclannames.co.za/zulu-clan-names/zulu/"]
+    },
+    {
+      "clanName": "Mkhize",
+      "aliases": [],
+      "izithakazelo": ["Bhambatha", "Mphemba", "Ntuli"],
+      "completeness": "praise-names",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "notes": "Short praise names only; full izithakazelo not yet captured.",
+      "sources": ["https://theclannames.co.za/zulu-clan-names/zulu/"]
+    },
+    {
+      "clanName": "Dlamini",
+      "aliases": [],
+      "izithakazelo": ["Lukhele", "Mafu", "Mlangeni"],
+      "completeness": "praise-names",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "notes": "Short praise names only; a major Nguni clan found across Zulu and Swazi groups; full izithakazelo not yet captured.",
+      "sources": ["https://theclannames.co.za/zulu-clan-names/zulu/"]
+    },
+    {
+      "clanName": "Cele",
+      "aliases": [],
+      "izithakazelo": ["Mthimkhulu", "Bhidla", "Ndosi"],
+      "completeness": "praise-names",
+      "verificationStatus": "seed-unverified",
+      "audioAssetId": null,
+      "notes": "Short praise names only; full izithakazelo not yet captured.",
+      "sources": ["https://theclannames.co.za/zulu-clan-names/zulu/"]
+    }
+  ]
+}

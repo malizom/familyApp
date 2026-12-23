@@ -20,3 +20,10 @@ All notable changes to this project are recorded here.
 - Clan-pair advisory reading computed descent only.
 - 12 passing tests covering fostering, remarriage, levirate (ukungena), unknown-parent, no-lobola, and matrilineal cases; `tsc` clean.
 - Backend/Azure leg deliberately not built yet (ADR-0004 decision log); all work stays in GitHub.
+
+### Added — 2026-12-23 — Zulu clan/izithakazelo seed library (C2)
+- `data/cultures/zulu/clans.json` — 8 seed clans (Zulu, Mthembu, Buthelezi full; Khumalo partial; Ndlovu, Mkhize, Dlamini, Cele praise-names), every line sourced and verbatim, all `seed-unverified`.
+- `data/cultures/README.md` — provenance discipline: nothing invented, everything elder-verifiable, sources recorded.
+
+### Decided — 2026-12-23
+- Client stack confirmed: **React Native + Expo (TypeScript)** (ADR-0004).

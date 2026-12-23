@@ -18,7 +18,7 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 
 ## Epic C — Cultural layer (Zulu)
 - C1. DescentEngine interface + **Zulu patrilineal config** (ADR-0002). ✅ done — `packages/descent-engine`.
-- C2. Clan library (isibongo + izithakazelo) data + seed content.
+- C2. Clan library (isibongo + izithakazelo) data + seed content. ✅ seeded — `data/cultures/zulu/clans.json` (8 clans, sourced, seed-unverified). Expand/verify ongoing.
 - C3. **Salutation card** with audio.
 - C4. **Clan-pair advisory** (ADR-0003) — reads computed descent only. ✅ done (engine-level; UI pending).
 
