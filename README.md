@@ -31,6 +31,7 @@ This repository **is** the design library. Code is added only after the stack AD
 | `packages/descent-engine/` | Pure TS: pluggable descent engine + clan-pair advisory (tested) |
 | `packages/clan-library/` | Typed loader + view-models over the culture seed data (tested) |
 | `packages/kinship-store/` | Offline kinship graph (implements the engine's GraphStore) + persistence port (tested) |
+| `packages/match-engine/` | Ranks likely-duplicate people as hypotheses for confirmation (tested) |
 | `apps/mobile/` | Expo (React Native) client — offline tree capture + salutations + clan check |
 | `data/cultures/` | Clan / izithakazelo seed data (sourced, seed-unverified) |
 

@@ -27,8 +27,8 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - D2. Bridge-node linking across clusters. ◗ surfaced in copy; visual bridge-linking pending.
 
 ## Epic E — Discovery (online)
-- E1. AI link-hypothesis service (ranked candidates; never auto-commit).
-- E2. Discovery confirm flow → `user_confirmed`.
+- E1. AI link-hypothesis service (ranked candidates; never auto-commit). ◗ **local** match engine shipped (`@familyapp/match-engine`): ranks likely-duplicate people (name + clan + place + sex) as hypotheses, never auto-applied. Cross-tree/online hypotheses still need the backend.
+- E2. Discovery confirm flow → `user_confirmed`. ◗ local confirm = merge: a Matches surface reviews duplicates; confirming runs `store.mergePersons()` (keeps the richer record, moves all links). Online confirm flow pending backend.
 
 ## Epic F — Privacy / POPIA (cross-cutting, not last)
 - F1. Consent records for living subjects; capture before discovery processing. ✅ per-person, per-purpose (tree inclusion / discovery) consent in the store + person detail; living/deceased flag; family-screen summary; `livingWithoutConsent()` is the gate discovery will use. 3 store tests.

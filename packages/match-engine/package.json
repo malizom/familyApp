@@ -1,0 +1,19 @@
+{
+  "name": "@familyapp/match-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure, backend-independent matching: ranks likely-duplicate people as hypotheses for human confirmation. The local, offline foundation of discovery (Epic E).",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@familyapp/descent-engine": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

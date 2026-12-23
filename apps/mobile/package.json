@@ -5,6 +5,7 @@
   "dependencies": {
     "@familyapp/clan-library": "*",
     "@familyapp/descent-engine": "*",
+    "@familyapp/match-engine": "*",
     "@react-native-async-storage/async-storage": "^3.2.1",
     "expo": "~58.1.5",
     "expo-status-bar": "~58.0.6",

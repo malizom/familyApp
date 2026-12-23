@@ -137,6 +137,72 @@ export class KinshipStore implements GraphStore {
     return updated;
   }
 
+  /**
+   * Merge two people into `keepId`, reassigning every reference (edges, unions,
+   * consents) and folding in the other's fields, then removing it. This is what
+   * confirming a duplicate match does — a human decision, never automatic.
+   */
+  mergePersons(keepId: string, dropId: string): Person | undefined {
+    if (keepId === dropId) return this.people.get(keepId);
+    const keep = this.people.get(keepId);
+    const drop = this.people.get(dropId);
+    if (!keep || !drop) return keep;
+
+    const merged: Person = {
+      ...keep,
+      displayName: keep.displayName ?? drop.displayName,
+      sex: keep.sex !== "unknown" ? keep.sex : drop.sex,
+      deceased: keep.deceased ?? drop.deceased,
+      isPlaceholder: false,
+      bornUnderUnionId: keep.bornUnderUnionId ?? drop.bornUnderUnionId,
+      assertedAffiliations: keep.assertedAffiliations ?? drop.assertedAffiliations,
+      places: [...(keep.places ?? []), ...(drop.places ?? [])],
+    };
+    this.people.set(keepId, merged);
+    this.people.delete(dropId);
+
+    // Reassign edges; drop self-edges and duplicates.
+    const seen = new Set<string>();
+    this.edges = this.edges
+      .map((e) => ({
+        parentId: e.parentId === dropId ? keepId : e.parentId,
+        childId: e.childId === dropId ? keepId : e.childId,
+        type: e.type,
+        confirmationState: e.confirmationState,
+      }))
+      .filter((e) => e.parentId !== e.childId)
+      .filter((e) => {
+        const k = `${e.parentId}|${e.childId}|${e.type}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+
+    // Reassign union references.
+    for (const [id, u] of this.unions) {
+      this.unions.set(id, {
+        ...u,
+        partnerAId: u.partnerAId === dropId ? keepId : u.partnerAId,
+        partnerBId: u.partnerBId === dropId ? keepId : u.partnerBId,
+        onBehalfOfPersonId: u.onBehalfOfPersonId === dropId ? keepId : u.onBehalfOfPersonId,
+      });
+    }
+
+    // Carry over consents (keep's own take precedence).
+    for (const purpose of CONSENT_PURPOSES) {
+      const dropKey = this.consentKey(dropId, purpose);
+      const dc = this.consents.get(dropKey);
+      if (dc) {
+        const keepKey = this.consentKey(keepId, purpose);
+        if (!this.consents.has(keepKey)) this.consents.set(keepKey, { ...dc, personId: keepId });
+        this.consents.delete(dropKey);
+      }
+    }
+
+    this.notify();
+    return merged;
+  }
+
   addUnion(input: Omit<Union, "id"> & { id?: string }): Union {
     const union: Union = { ...input, id: input.id ?? genId("uni") };
     this.unions.set(union.id, union);

@@ -20,6 +20,7 @@ import {
 import { listClans } from "@familyapp/clan-library";
 import { CONSENT_PURPOSES } from "@familyapp/kinship-store";
 import type { KinshipStore, ConsentPurpose, ConsentState } from "@familyapp/kinship-store";
+import { findDuplicates } from "@familyapp/match-engine";
 import { useKinship } from "../store/StoreProvider";
 import { Badge, Chip, MutedText } from "../ui/components";
 import { colors, radius, space, type } from "../ui/theme";
@@ -42,6 +43,11 @@ function clanInfo(store: KinshipStore | null, id: string) {
   return { label: aff.value, tone: aff.provisional ? ("warn" as const) : ("ok" as const) };
 }
 
+function clanValueOf(store: KinshipStore, id: string): string | null {
+  const aff = computeAffiliations(id, zuluCulture, store).find((a) => a.kind === "clan");
+  return aff && aff.value ? aff.value : null;
+}
+
 function unionLabel(store: KinshipStore, u: Union): string {
   const a = nameOf(store.getPerson(u.partnerAId));
   const b = nameOf(store.getPerson(u.partnerBId));
@@ -61,6 +67,7 @@ export function FamilyScreen() {
   const [addOpen, setAddOpen] = useState(false);
   const [unionsOpen, setUnionsOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [matchesOpen, setMatchesOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   if (!store) {
@@ -73,6 +80,7 @@ export function FamilyScreen() {
 
   const people = store.listPeople();
   const detailPerson = detailId ? store.getPerson(detailId) : undefined;
+  const dupCount = findDuplicates(people, { clanOf: (id) => clanValueOf(store, id) }).length;
 
   return (
     <View style={styles.container}>
@@ -88,6 +96,14 @@ export function FamilyScreen() {
             <Text style={styles.link} onPress={() => setBulkOpen(true)}>
               Quick-add
             </Text>
+            {dupCount > 0 && (
+              <>
+                {"  ·  "}
+                <Text style={styles.linkAlert} onPress={() => setMatchesOpen(true)}>
+                  Matches ({dupCount})
+                </Text>
+              </>
+            )}
           </Text>
         </View>
 
@@ -130,6 +146,7 @@ export function FamilyScreen() {
       <AddPersonModal visible={addOpen} onClose={() => setAddOpen(false)} />
       <UnionsModal visible={unionsOpen} onClose={() => setUnionsOpen(false)} />
       <BulkAddModal visible={bulkOpen} onClose={() => setBulkOpen(false)} />
+      <MatchesModal visible={matchesOpen} onClose={() => setMatchesOpen(false)} />
       <PersonDetailModal person={detailPerson} onClose={() => setDetailId(null)} />
     </View>
   );
@@ -265,6 +282,58 @@ function UnionsModal({ visible, onClose }: { visible: boolean; onClose: () => vo
         <Text style={styles.primaryBtnText}>Add union</Text>
       </Pressable>
       <MutedText>After creating a union, open a person and set which union they were born under — that's what drives their clan.</MutedText>
+    </Sheet>
+  );
+}
+
+function MatchesModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { store } = useKinship();
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  if (!store) return null;
+
+  const hyps = findDuplicates(store.listPeople(), { clanOf: (id) => clanValueOf(store, id) }).filter(
+    (h) => !dismissed.has(h.aId + "|" + h.bId),
+  );
+
+  const richness = (id: string) =>
+    store.getParentEdges(id).length +
+    store.getChildEdges(id).length +
+    (store.getPerson(id)?.places?.length ?? 0) +
+    (store.getPerson(id)?.displayName ? 1 : 0);
+
+  const merge = (aId: string, bId: string) => {
+    const keep = richness(aId) >= richness(bId) ? aId : bId;
+    const drop = keep === aId ? bId : aId;
+    store.mergePersons(keep, drop);
+  };
+  const dismiss = (aId: string, bId: string) =>
+    setDismissed((s) => new Set(s).add(aId + "|" + bId));
+
+  return (
+    <Sheet visible={visible} title="Possible duplicates" onClose={() => { setDismissed(new Set()); onClose(); }}>
+      <MutedText>After a reunion quick-add the same person often gets entered twice. These are suggestions — you decide. Merging keeps the richer record and moves all links onto it.</MutedText>
+      {hyps.length === 0 && <Text style={[type.body, { marginTop: space.md }]}>No likely duplicates right now.</Text>}
+      {hyps.map((h) => {
+        const a = store.getPerson(h.aId);
+        const b = store.getPerson(h.bId);
+        return (
+          <View key={h.aId + h.bId} style={styles.matchCard}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <Text style={[type.body, { fontWeight: "600", flex: 1 }]}>{nameOf(a)}  ⇄  {nameOf(b)}</Text>
+              <Badge label={`${Math.round(h.score * 100)}%`} tone="warn" />
+            </View>
+            <Text style={[type.muted, { marginTop: space.xs }]}>{h.reasons.join(" · ")}</Text>
+            <View style={styles.rowBtns}>
+              <Pressable style={styles.ghostBtn} onPress={() => dismiss(h.aId, h.bId)}>
+                <Text style={styles.ghostBtnText}>Not a match</Text>
+              </Pressable>
+              <Pressable style={[styles.ghostBtn, styles.mergeBtn]} onPress={() => merge(h.aId, h.bId)}>
+                <Text style={styles.mergeBtnText}>Merge</Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      })}
     </Sheet>
   );
 }
@@ -607,6 +676,13 @@ const styles = StyleSheet.create({
   body: { padding: space.lg, paddingBottom: 96 },
   headRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   link: { color: colors.accent, fontWeight: "600" },
+  linkAlert: { color: colors.caution, fontWeight: "700" },
+  matchCard: {
+    marginTop: space.md, backgroundColor: colors.surface, borderRadius: radius.md,
+    padding: space.md, borderWidth: 1, borderColor: colors.line,
+  },
+  mergeBtn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  mergeBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
   card: {
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
     borderRadius: radius.lg, padding: space.lg, marginTop: space.md,
