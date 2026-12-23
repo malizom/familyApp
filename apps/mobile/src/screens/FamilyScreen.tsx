@@ -20,7 +20,7 @@ import {
 import { listClans } from "@familyapp/clan-library";
 import { CONSENT_PURPOSES } from "@familyapp/kinship-store";
 import type { KinshipStore, ConsentPurpose, ConsentState } from "@familyapp/kinship-store";
-import { findDuplicates } from "@familyapp/match-engine";
+import { findDuplicates, resolvePlaceholder } from "@familyapp/match-engine";
 import { useKinship } from "../store/StoreProvider";
 import { Badge, Chip, MutedText } from "../ui/components";
 import { colors, radius, space, type } from "../ui/theme";
@@ -565,10 +565,32 @@ function ResolvePlaceholder({ person }: { person: Person }) {
     });
   };
 
+  const suggestions = resolvePlaceholder(person.id, store, { clanOf: (id) => clanValueOf(store, id) });
+
   return (
     <View style={styles.resolveBox}>
+      {suggestions.length > 0 && (
+        <View style={{ marginBottom: space.md }}>
+          <Text style={[styles.label, { marginTop: 0 }]}>Could this be…?</Text>
+          {suggestions.map((s) => {
+            const cand = store.getPerson(s.candidateId);
+            return (
+              <View key={s.candidateId} style={styles.candidate}>
+                <View style={{ flex: 1, paddingRight: space.sm }}>
+                  <Text style={type.body}>{nameOf(cand)} <Text style={type.muted}>· {Math.round(s.score * 100)}%</Text></Text>
+                  <Text style={type.muted}>{s.reasons.join(" · ")}</Text>
+                </View>
+                <Pressable style={styles.thisIsThem} onPress={() => store.mergePersons(s.candidateId, person.id)}>
+                  <Text style={styles.mergeBtnText}>This is them</Text>
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      )}
+
       <Text style={[styles.label, { marginTop: 0 }]}>Resolve this unknown person</Text>
-      <MutedText>Identify who this placeholder is — the clan then flows to everyone below them.</MutedText>
+      <MutedText>Pick a suggestion above, or identify them here — the clan then flows to everyone below them.</MutedText>
       <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={colors.muted} style={styles.input} />
       <View style={[styles.chips, { marginTop: space.sm }]}>
         {SEXES.map((s) => <Chip key={s} label={s} selected={sex === s} onPress={() => setSex(s)} />)}
@@ -683,6 +705,10 @@ const styles = StyleSheet.create({
   },
   mergeBtn: { backgroundColor: colors.accent, borderColor: colors.accent },
   mergeBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
+  thisIsThem: {
+    backgroundColor: colors.accent, borderRadius: radius.md,
+    paddingVertical: space.sm, paddingHorizontal: space.md, alignSelf: "center",
+  },
   card: {
     backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
     borderRadius: radius.lg, padding: space.lg, marginTop: space.md,

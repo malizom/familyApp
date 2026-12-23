@@ -12,7 +12,7 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - B1. Person node CRUD (offline-first). ✅ `@familyapp/kinship-store` + Family screen (add/update, persisted via AsyncStorage).
 - B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`. ◗ genetic + rearing linking in UI; lineage/legal in model + store, UI pending. `confirmation_state` now on edges (defaults `user_confirmed`; `elder_confirmed` dormant for phase 2).
 - B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu). ✅ unions captured (type, lobola, levirate on-behalf-of) + born-under assignment + House (izindlu) capture and union tagging. start/end-date UI pending.
-- B4. Unknown-parent placeholder as first-class resolvable node. ✅ add unknown father/mother, shown distinctly; resolve flow fills the stub and the clan flows down. 2 store tests.
+- B4. Unknown-parent placeholder as first-class resolvable node. ✅ add unknown father/mother, shown distinctly; resolve flow fills the stub and the clan flows down; **suggestions** (`resolvePlaceholder`) propose who the stub is and "This is them" merges. 2 store + 4 resolve tests.
 - B5. **Reunion bulk-capture** flow (priority capture path). ✅ quick-add (type + return) and paste-a-list, with a session tally.
 - B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father"). ✅ "Raised by (household)" capture + belonging/descent split shown in person detail.
 
@@ -27,7 +27,7 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - D2. Bridge-node linking across clusters. ◗ surfaced in copy; visual bridge-linking pending.
 
 ## Epic E — Discovery (online)
-- E1. AI link-hypothesis service (ranked candidates; never auto-commit). ◗ **local** match engine shipped (`@familyapp/match-engine`): ranks likely-duplicate people (name + clan + place + sex) as hypotheses, never auto-applied. Cross-tree/online hypotheses still need the backend.
+- E1. AI link-hypothesis service (ranked candidates; never auto-commit). ◗ **local** match engine shipped (`@familyapp/match-engine`): ranks likely-duplicate people (name + clan + place + sex) **and** resolves unknown-parent placeholders (co-parent via union / sibling, clan, place) as hypotheses, never auto-applied. Cross-tree/online hypotheses still need the backend.
 - E2. Discovery confirm flow → `user_confirmed`. ◗ local confirm = merge: a Matches surface reviews duplicates; confirming runs `store.mergePersons()` (keeps the richer record, moves all links). Online confirm flow pending backend.
 
 ## Epic F — Privacy / POPIA (cross-cutting, not last)
