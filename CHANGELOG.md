@@ -28,6 +28,12 @@ All notable changes to this project are recorded here.
 ### Decided — 2026-12-23
 - Client stack confirmed: **React Native + Expo (TypeScript)** (ADR-0004).
 
+### Added — 2026-12-23 — Epic B: offline tree capture
+- `packages/kinship-store` — in-memory kinship graph implementing the engine's `GraphStore` (descent reads straight from it), with mutations, serialisation, and a persistence port; 7 tests.
+- `apps/mobile` **Family** tab — add people, link parents, and watch inherited clan compute live up the lineage. Persists on-device via AsyncStorage (JSON snapshot); fully offline.
+- `Person.displayName` added to the shared type (engine ignores it; matches data model `display_name`).
+- Verified: `tsc` clean, 25 package tests pass, `expo export` bundles (619 modules). SQLite + sync remain the later upgrade.
+
 ### Added — 2026-12-23 — Mobile app (offline preview slice)
 - Monorepo via npm workspaces (`packages/*`, `apps/*`).
 - `packages/clan-library` — typed loader + view-models over the seed data (6 tests).

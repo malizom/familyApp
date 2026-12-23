@@ -1,0 +1,19 @@
+{
+  "name": "@familyapp/kinship-store",
+  "version": "0.1.0",
+  "private": true,
+  "description": "In-memory kinship graph with persistence port. Implements the engine's GraphStore, so descent reads straight from it. Backend-independent (offline-first, ADR-0001).",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@familyapp/descent-engine": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

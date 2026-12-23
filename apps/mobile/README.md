@@ -4,10 +4,11 @@ React Native + Expo (TypeScript) client. SDK 58. This is the **offline preview s
 
 ## What's in this slice
 
+- **Family** — add people, link parents, and watch each person's inherited clan compute live up the lineage. Saved on-device (AsyncStorage) and fully offline. Backed by `@familyapp/kinship-store`, which the descent engine reads from directly.
 - **Salutations** — browse Zulu clans and read their izithakazelo, from the seed library (`/data/cultures/zulu`). Each card shows a completeness badge and a "seed, not elder-verified" note.
 - **Clan check** — the clan-pair advisory (ADR-0003): pick two clans, see whether they're regarded as clan-kin. Reads computed descent via `@familyapp/descent-engine`; advisory only, never a verdict.
 
-Both features work with no network, no auth, no database.
+All three work with no network, no auth, no backend. Capture persists locally via AsyncStorage (SQLite + sync is the later upgrade). On your machine, run `npx expo install --fix` once to pin AsyncStorage to the exact SDK-58 version.
 
 ## Run it
 

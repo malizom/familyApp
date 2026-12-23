@@ -3,16 +3,16 @@
 Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is accepted; order reflects dependency, not sprint planning. `[blocked]` = waiting on the stack decision.
 
 ## Epic A — Foundations
-- A1. Repo tooling: client app skeleton, shared TS domain package, CI. ✅ monorepo (npm workspaces) + Expo app + two shared packages; `expo export` bundles.
+- A1. Repo tooling: client app skeleton, shared TS domain package, CI. ✅ monorepo (npm workspaces) + Expo app + three shared packages (descent-engine, clan-library, kinship-store); `expo export` bundles.
 - A2. Postgres schema from `docs/design-library/02-data-model.md` (Person, ParentChildEdge, Union, House, Culture, ClanLibraryEntry, Consent). `[deferred with backend]`
-- A3. Local store + sync engine spike (choose PowerSync / ElectricSQL / custom → follow-up ADR). `[deferred with backend]`
+- A3. Local store + sync engine spike. ◗ local store done (`@familyapp/kinship-store`, in-memory + AsyncStorage snapshot); sync engine `[deferred with backend]`.
 - A4. Auth: phone-number OTP. `[deferred with backend]`
 
 ## Epic B — Core graph & capture
-- B1. Person node CRUD (offline-first).
-- B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`.
-- B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu).
-- B4. Unknown-parent placeholder as first-class resolvable node.
+- B1. Person node CRUD (offline-first). ✅ `@familyapp/kinship-store` + Family screen (add/update, persisted via AsyncStorage).
+- B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`. ◗ genetic linking in UI; lineage/rearing/legal in the model + store, UI pending.
+- B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu). ◗ store supports unions; capture UI pending.
+- B4. Unknown-parent placeholder as first-class resolvable node. ◗ store supports `isPlaceholder`; dedicated UI pending.
 - B5. **Reunion bulk-capture** flow (priority capture path).
 - B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father").
 

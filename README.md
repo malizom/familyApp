@@ -30,7 +30,8 @@ This repository **is** the design library. Code is added only after the stack AD
 | `docs/tickets/` | Implementation backlog (seeded from the scope register) |
 | `packages/descent-engine/` | Pure TS: pluggable descent engine + clan-pair advisory (tested) |
 | `packages/clan-library/` | Typed loader + view-models over the culture seed data (tested) |
-| `apps/mobile/` | Expo (React Native) client — offline preview slice |
+| `packages/kinship-store/` | Offline kinship graph (implements the engine's GraphStore) + persistence port (tested) |
+| `apps/mobile/` | Expo (React Native) client — offline tree capture + salutations + clan check |
 | `data/cultures/` | Clan / izithakazelo seed data (sourced, seed-unverified) |
 
 ## Monorepo
