@@ -101,7 +101,7 @@ function clanFor(id){
   return {value:null};
 }
 function addPerson(){
-  const p={id:genId(), name:(famName||"").trim(), sex:famSex, clan:famClan, fatherId:null, motherId:null};
+  const p={id:genId(), name:(famName||"").trim(), sex:famSex, clan:famClan, fatherId:null, motherId:null, carerIds:[]};
   fam.push(p); famName=""; famSex="unknown"; famClan=null; render();
 }
 function linkParent(childId,parentId){
@@ -109,12 +109,17 @@ function linkParent(childId,parentId){
   if(parent.sex==="female") byId(childId).motherId=parentId; else byId(childId).fatherId=parentId;
   render();
 }
+function linkCarer(childId,carerId){
+  const p=byId(childId); p.carerIds=p.carerIds||[]; if(!p.carerIds.includes(carerId)) p.carerIds.push(carerId);
+  render();
+}
 function loadExample(){
   fam=[];
-  const gf={id:genId(),name:"Mdala (grandfather)",sex:"male",clan:"Mdletshe",fatherId:null,motherId:null};
-  const f ={id:genId(),name:"Sipho (father)",sex:"male",clan:null,fatherId:gf.id,motherId:null};
-  const c ={id:genId(),name:"Thandeka",sex:"female",clan:null,fatherId:f.id,motherId:null};
-  fam=[gf,f,c]; selected=null; render();
+  const gf={id:genId(),name:"Mdala (grandfather)",sex:"male",clan:"Mdletshe",fatherId:null,motherId:null,carerIds:[]};
+  const f ={id:genId(),name:"Sipho (father)",sex:"male",clan:null,fatherId:gf.id,motherId:null,carerIds:[]};
+  const uncle={id:genId(),name:"Mandla (uncle)",sex:"male",clan:"Khumalo",fatherId:null,motherId:null,carerIds:[]};
+  const c ={id:genId(),name:"Thandeka",sex:"female",clan:null,fatherId:f.id,motherId:null,carerIds:[uncle.id]};
+  fam=[gf,f,uncle,c]; selected=c.id; render();
 }
 
 function badgeFor(info){
@@ -154,17 +159,26 @@ function familyDetail(id){
   const parents=[p.fatherId,p.motherId].filter(Boolean).map(pid=>{const pp=byId(pid);return `• ${esc(pp.name)||"Unnamed"} <span class="muted">(${pp.sex})</span>`;}).join("<br>") || '<span class="muted">No parents linked yet.</span>';
   const cands=fam.filter(x=>x.id!==id && x.id!==p.fatherId && x.id!==p.motherId);
   const candHtml = cands.length? cands.map(x=>`<div class="cand" onclick="linkParent('${id}','${x.id}')"><span>${esc(x.name)||"Unnamed"}</span><span class="muted">${x.sex} · tap to link</span></div>`).join("") : '<span class="muted">Add more people first, then link them as parents.</span>';
+  const carersStr=(p.carerIds||[]).map(cid=>{const cc=byId(cid);return `• ${esc(cc.name)||"Unnamed"} <span class="muted">(${cc.sex}${cc.clan?", "+cc.clan:""}, raised them)</span>`;}).join("<br>") || '<span class="muted">No carers recorded.</span>';
+  const carerCands=fam.filter(x=>x.id!==id && !(p.carerIds||[]).includes(x.id));
+  const carerCandHtml=carerCands.length? carerCands.map(x=>`<div class="cand" onclick="linkCarer('${id}','${x.id}')"><span>${esc(x.name)||"Unnamed"}</span><span class="muted">${x.sex} · raised them</span></div>`).join("") : '<span class="muted">Add more people first.</span>';
   return `
     <div class="body">
       <div style="padding-top:14px"><span class="link" onclick="closeDetail()">‹ Back</span></div>
       <div class="card" style="margin-top:10px">
         <div class="clan-title">${esc(p.name)||"Unnamed"}</div>
         <div class="badges">${badgeFor(info)}</div>
-        <div class="label">Parents</div>
+        <div class="label">Parents (lineage)</div>
         <div style="font-size:15px;line-height:1.6">${parents}</div>
         <div class="label">Add a parent</div>
         ${candHtml}
-        <div class="foot">Clan is read up the lineage (descent), not from who raised someone. Links here are genetic; unions, lobola and foster links come later.</div>
+        <div style="margin-top:14px;background:var(--accentSoft);border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div class="label" style="margin-top:0">Raised by (household)</div>
+          <div style="font-size:15px;line-height:1.6">${carersStr}</div>
+          <div class="label">Add a carer</div>
+          ${carerCandHtml}
+        </div>
+        <div class="foot">Clan is read up the lineage (descent) — it does <b>not</b> change with who raised someone. In the example, Thandeka carries <b>Mdletshe</b> (her father's line) yet is raised by Mandla (Khumalo): carry one clan, live inside another. Unions, lobola, levirate and reunion quick-add are in the app.</div>
       </div>
     </div>`;
 }
