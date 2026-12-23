@@ -90,13 +90,14 @@ export function FamilyScreen() {
 
         {people.map((p) => {
           const info = clanInfo(store, p.id);
+          const ph = p.isPlaceholder;
           return (
             <Pressable key={p.id} onPress={() => setDetailId(p.id)} style={styles.personRow}>
               <View style={{ flex: 1 }}>
-                <Text style={type.body}>{nameOf(p)}</Text>
-                <Text style={type.muted}>{p.sex}</Text>
+                <Text style={type.body}>{ph ? "Unknown person" : nameOf(p)}</Text>
+                <Text style={type.muted}>{ph ? "placeholder · tap to resolve" : p.sex}</Text>
               </View>
-              <Badge label={info.label} tone={info.tone} />
+              <Badge label={ph ? "unknown" : info.label} tone={ph ? "neutral" : info.tone} />
             </Pressable>
           );
         })}
@@ -307,8 +308,12 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
   const carerCandidates = store.listPeople().filter((p) => p.id !== person.id && !rearingIds.has(p.id));
 
   return (
-    <Sheet visible={!!person} title={nameOf(person)} onClose={onClose}>
-      <View style={{ marginBottom: space.md }}><Badge label={info.label} tone={info.tone} /></View>
+    <Sheet visible={!!person} title={person.isPlaceholder ? "Unknown person" : nameOf(person)} onClose={onClose}>
+      <View style={{ marginBottom: space.md }}>
+        <Badge label={person.isPlaceholder ? "unknown" : info.label} tone={person.isPlaceholder ? "neutral" : info.tone} />
+      </View>
+
+      {person.isPlaceholder && <ResolvePlaceholder person={person} />}
 
       <Text style={styles.label}>Born under union</Text>
       <View style={styles.chips}>
@@ -346,6 +351,20 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
           </Pressable>
         ))
       )}
+      <View style={styles.rowBtns}>
+        <Pressable
+          style={styles.ghostBtn}
+          onPress={() => { const ph = store.addPerson({ sex: "male", isPlaceholder: true }); store.addParentEdge(ph.id, person.id, "genetic"); }}
+        >
+          <Text style={styles.ghostBtnText}>＋ Unknown father</Text>
+        </Pressable>
+        <Pressable
+          style={styles.ghostBtn}
+          onPress={() => { const ph = store.addPerson({ sex: "female", isPlaceholder: true }); store.addParentEdge(ph.id, person.id, "genetic"); }}
+        >
+          <Text style={styles.ghostBtnText}>＋ Unknown mother</Text>
+        </Pressable>
+      </View>
 
       <View style={styles.belongingBox}>
         <Text style={styles.label}>Raised by (household)</Text>
@@ -379,6 +398,41 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
         Who raised someone shapes belonging — in the family view they're simply "family" — but it never changes the clan, which is read up the lineage (descent) from the born-under union. That's the point: carry one clan, live inside another.
       </MutedText>
     </Sheet>
+  );
+}
+
+function ResolvePlaceholder({ person }: { person: Person }) {
+  const { store } = useKinship();
+  const [name, setName] = useState("");
+  const [sex, setSex] = useState<Sex>(person.sex);
+  const [clan, setClan] = useState<string | null>(null);
+  const clans = listClans().map((c) => c.clanName);
+  if (!store) return null;
+
+  const resolve = () => {
+    store.updatePerson(person.id, {
+      displayName: name.trim() || undefined,
+      sex,
+      isPlaceholder: false,
+      assertedAffiliations: clan ? [{ kind: "clan", value: clan }] : undefined,
+    });
+  };
+
+  return (
+    <View style={styles.resolveBox}>
+      <Text style={[styles.label, { marginTop: 0 }]}>Resolve this unknown person</Text>
+      <MutedText>Identify who this placeholder is — the clan then flows to everyone below them.</MutedText>
+      <TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={colors.muted} style={styles.input} />
+      <View style={[styles.chips, { marginTop: space.sm }]}>
+        {SEXES.map((s) => <Chip key={s} label={s} selected={sex === s} onPress={() => setSex(s)} />)}
+      </View>
+      <Text style={styles.label}>Clan (if known)</Text>
+      <View style={styles.chips}>
+        <Chip label="Unknown" selected={clan === null} onPress={() => setClan(null)} />
+        {clans.map((c) => <Chip key={c} label={c} selected={clan === c} onPress={() => setClan(c)} />)}
+      </View>
+      <Pressable style={styles.primaryBtn} onPress={resolve}><Text style={styles.primaryBtnText}>Mark as resolved</Text></Pressable>
+    </View>
   );
 }
 
@@ -466,6 +520,16 @@ const styles = StyleSheet.create({
     marginTop: space.lg, backgroundColor: colors.accentSoft, borderRadius: radius.md,
     padding: space.md, borderWidth: 1, borderColor: colors.line,
   },
+  resolveBox: {
+    backgroundColor: colors.warnSoft, borderRadius: radius.md, padding: space.md,
+    marginBottom: space.md, borderWidth: 1, borderColor: colors.line,
+  },
+  rowBtns: { flexDirection: "row", gap: space.sm, marginTop: space.sm },
+  ghostBtn: {
+    flex: 1, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.md,
+    paddingVertical: space.sm, alignItems: "center",
+  },
+  ghostBtnText: { color: colors.accent, fontWeight: "600", fontSize: 14 },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.lg, maxHeight: "88%" },
   sheetHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space.sm },
