@@ -35,6 +35,7 @@ All notable changes to this project are recorded here.
 - Verified: `tsc` clean, 25 package tests pass, `expo export` bundles (619 modules). SQLite + sync remain the later upgrade.
 - **Unions + lobola + levirate capture:** a Unions manager (partners, type marriage/ukungena/cohabitation, lobola status, on-behalf-of for levirate) and a per-person "born under union" selector. Clan recomputes from union rules. 2 store tests prove levirate and remarriage compute correctly through the store (27 tests total).
 - **Belonging view + rearing links (B6):** capture carers/guardians (rearing edges) in a person's "Raised by (household)" section, rendered as lived family, with the clan badge visibly unchanged — the concept's "carry one clan, live inside another" made concrete.
+- **Reunion bulk-capture (B5):** a quick-add flow — type-a-name-hit-return rapid entry plus paste-a-list — for seeding many people fast at a gathering, with a running "added this session" tally.
 
 ### Added — 2026-12-23 — Mobile app (offline preview slice)
 - Monorepo via npm workspaces (`packages/*`, `apps/*`).

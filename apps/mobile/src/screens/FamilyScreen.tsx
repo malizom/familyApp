@@ -50,6 +50,7 @@ export function FamilyScreen() {
   const { store } = useKinship();
   const [addOpen, setAddOpen] = useState(false);
   const [unionsOpen, setUnionsOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   if (!store) {
@@ -72,6 +73,10 @@ export function FamilyScreen() {
             {people.length} people ·{" "}
             <Text style={styles.link} onPress={() => setUnionsOpen(true)}>
               Unions ({store.listUnions().length})
+            </Text>
+            {"  ·  "}
+            <Text style={styles.link} onPress={() => setBulkOpen(true)}>
+              Quick-add
             </Text>
           </Text>
         </View>
@@ -103,6 +108,7 @@ export function FamilyScreen() {
 
       <AddPersonModal visible={addOpen} onClose={() => setAddOpen(false)} />
       <UnionsModal visible={unionsOpen} onClose={() => setUnionsOpen(false)} />
+      <BulkAddModal visible={bulkOpen} onClose={() => setBulkOpen(false)} />
       <PersonDetailModal person={detailPerson} onClose={() => setDetailId(null)} />
     </View>
   );
@@ -212,6 +218,75 @@ function UnionsModal({ visible, onClose }: { visible: boolean; onClose: () => vo
         <Text style={styles.primaryBtnText}>Add union</Text>
       </Pressable>
       <MutedText>After creating a union, open a person and set which union they were born under — that's what drives their clan.</MutedText>
+    </Sheet>
+  );
+}
+
+function BulkAddModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { store } = useKinship();
+  const [name, setName] = useState("");
+  const [sex, setSex] = useState<Sex>("unknown");
+  const [paste, setPaste] = useState("");
+  const [added, setAdded] = useState<string[]>([]);
+  if (!store) return null;
+
+  const addOne = () => {
+    const n = name.trim();
+    if (!n) return;
+    store.addPerson({ displayName: n, sex });
+    setAdded((a) => [n, ...a]);
+    setName("");
+  };
+  const addAll = () => {
+    const names = paste.split("\n").map((s) => s.trim()).filter(Boolean);
+    names.forEach((n) => store.addPerson({ displayName: n, sex: "unknown" }));
+    if (names.length) {
+      setAdded((a) => [...names.slice().reverse(), ...a]);
+      setPaste("");
+    }
+  };
+  const close = () => { setName(""); setPaste(""); setAdded([]); onClose(); };
+
+  return (
+    <Sheet visible={visible} title="Reunion quick-add" onClose={close}>
+      <MutedText>Add people fast at a gathering — just names now, link parents and unions later.</MutedText>
+
+      <Text style={styles.label}>Quick add (type a name, hit return)</Text>
+      <TextInput
+        value={name}
+        onChangeText={setName}
+        onSubmitEditing={addOne}
+        blurOnSubmit={false}
+        returnKeyType="next"
+        placeholder="Name"
+        placeholderTextColor={colors.muted}
+        style={styles.input}
+      />
+      <View style={[styles.chips, { marginTop: space.sm }]}>
+        {SEXES.map((s) => <Chip key={s} label={s} selected={sex === s} onPress={() => setSex(s)} />)}
+      </View>
+      <Pressable style={styles.primaryBtn} onPress={addOne}><Text style={styles.primaryBtnText}>Add & next</Text></Pressable>
+
+      <Text style={styles.label}>Or paste a list (one name per line)</Text>
+      <TextInput
+        value={paste}
+        onChangeText={setPaste}
+        placeholder={"Gogo\nBaba\nThandeka\n…"}
+        placeholderTextColor={colors.muted}
+        multiline
+        style={[styles.input, { minHeight: 110, textAlignVertical: "top" }]}
+      />
+      <Pressable style={styles.primaryBtn} onPress={addAll}><Text style={styles.primaryBtnText}>Add all</Text></Pressable>
+
+      {added.length > 0 && (
+        <>
+          <Text style={styles.label}>Added this session ({added.length})</Text>
+          {added.slice(0, 15).map((n, i) => (
+            <Text key={i} style={type.body}>• {n}</Text>
+          ))}
+          {added.length > 15 && <MutedText>…and {added.length - 15} more.</MutedText>}
+        </>
+      )}
     </Sheet>
   );
 }

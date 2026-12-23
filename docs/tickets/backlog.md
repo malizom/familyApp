@@ -13,7 +13,7 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - B2. Typed edges (genetic / lineage / rearing / legal) with `confirmation_state`. ◗ genetic + rearing linking in UI; lineage/legal in model + store, UI pending; `confirmation_state` pending.
 - B3. Union objects (type, lobola_status, start/end/end_reason) + House (izindlu). ✅ unions captured (type, lobola, levirate on-behalf-of) + born-under assignment; House (izindlu) UI pending.
 - B4. Unknown-parent placeholder as first-class resolvable node. ◗ store supports `isPlaceholder`; dedicated UI pending.
-- B5. **Reunion bulk-capture** flow (priority capture path).
+- B5. **Reunion bulk-capture** flow (priority capture path). ✅ quick-add (type + return) and paste-a-list, with a session tally.
 - B6. Belonging-view rendering (siblings as siblings; foster/step parent as "father"). ✅ "Raised by (household)" capture + belonging/descent split shown in person detail.
 
 ## Epic C — Cultural layer (Zulu)
