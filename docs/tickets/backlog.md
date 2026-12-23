@@ -31,7 +31,7 @@ Status: **seeded, not estimated.** Tickets are written once ADR-0004 (stack) is 
 - E2. Discovery confirm flow → `user_confirmed`.
 
 ## Epic F — Privacy / POPIA (cross-cutting, not last)
-- F1. Consent records for living subjects; capture before discovery processing.
+- F1. Consent records for living subjects; capture before discovery processing. ✅ per-person, per-purpose (tree inclusion / discovery) consent in the store + person detail; living/deceased flag; family-screen summary; `livingWithoutConsent()` is the gate discovery will use. 3 store tests.
 - F2. Privacy-gating of reason-for-arrangement.
 - F3. Data-subject rights (access/deletion) scaffolding.
 

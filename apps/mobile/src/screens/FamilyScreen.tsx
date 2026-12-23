@@ -18,7 +18,8 @@ import {
   type LobolaStatus,
 } from "@familyapp/descent-engine";
 import { listClans } from "@familyapp/clan-library";
-import type { KinshipStore } from "@familyapp/kinship-store";
+import { CONSENT_PURPOSES } from "@familyapp/kinship-store";
+import type { KinshipStore, ConsentPurpose, ConsentState } from "@familyapp/kinship-store";
 import { useKinship } from "../store/StoreProvider";
 import { Badge, Chip, MutedText } from "../ui/components";
 import { colors, radius, space, type } from "../ui/theme";
@@ -28,6 +29,11 @@ const UNION_TYPES: UnionType[] = ["marriage", "ukungena", "cohabitation"];
 const LOBOLA: LobolaStatus[] = ["none", "partial", "full", "contested"];
 
 const nameOf = (p?: Person) => p?.displayName?.trim() || "Unnamed";
+
+const purposeLabel = (p: ConsentPurpose) =>
+  p === "tree_inclusion" ? "Appear in this family tree" : "Findable by relatives (discovery)";
+const CONSENT_STATES: ConsentState[] = ["granted", "declined", "not_asked"];
+const stateLabel = (s: ConsentState) => (s === "not_asked" ? "not asked" : s);
 
 function clanInfo(store: KinshipStore | null, id: string) {
   if (!store) return { label: "—", tone: "neutral" as const };
@@ -84,6 +90,16 @@ export function FamilyScreen() {
             </Text>
           </Text>
         </View>
+
+        {store.livingWithoutConsent("discovery").length > 0 && (
+          <View style={styles.consentBanner}>
+            <Text style={type.muted}>
+              {store.livingWithoutConsent("discovery").length} living{" "}
+              {store.livingWithoutConsent("discovery").length === 1 ? "person has" : "people have"} not
+              granted discovery consent — discovery won't include them (POPIA). Set it in each person.
+            </Text>
+          </View>
+        )}
 
         {people.length === 0 && (
           <View style={styles.card}>
@@ -427,6 +443,36 @@ function PersonDetailModal({ person, onClose }: { person?: Person; onClose: () =
       <MutedText>
         Who raised someone shapes belonging — in the family view they're simply "family" — but it never changes the clan, which is read up the lineage (descent) from the born-under union. That's the point: carry one clan, live inside another.
       </MutedText>
+
+      <View style={styles.privacyBox}>
+        <Text style={[styles.label, { marginTop: 0 }]}>Status</Text>
+        <View style={styles.chips}>
+          <Chip label="Living" selected={!person.deceased} onPress={() => store.updatePerson(person.id, { deceased: false })} />
+          <Chip label="Deceased" selected={!!person.deceased} onPress={() => store.updatePerson(person.id, { deceased: true })} />
+        </View>
+
+        {!person.deceased && !person.isPlaceholder && (
+          <>
+            <Text style={styles.label}>Consent (POPIA)</Text>
+            {CONSENT_PURPOSES.map((purpose) => (
+              <View key={purpose} style={{ marginBottom: space.sm }}>
+                <Text style={type.muted}>{purposeLabel(purpose)}</Text>
+                <View style={styles.chips}>
+                  {CONSENT_STATES.map((st) => (
+                    <Chip
+                      key={st}
+                      label={stateLabel(st)}
+                      selected={store.consentState(person.id, purpose) === st}
+                      onPress={() => store.setConsent(person.id, purpose, st)}
+                    />
+                  ))}
+                </View>
+              </View>
+            ))}
+            <MutedText>Living people are data subjects under POPIA. Discovery never surfaces someone who hasn't granted discovery consent.</MutedText>
+          </>
+        )}
+      </View>
     </Sheet>
   );
 }
@@ -560,6 +606,14 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm, alignItems: "center",
   },
   ghostBtnText: { color: colors.accent, fontWeight: "600", fontSize: 14 },
+  privacyBox: {
+    marginTop: space.lg, backgroundColor: colors.surface, borderRadius: radius.md,
+    padding: space.md, borderWidth: 1, borderColor: colors.line,
+  },
+  consentBanner: {
+    marginTop: space.md, backgroundColor: colors.warnSoft, borderRadius: radius.md,
+    padding: space.md, borderWidth: 1, borderColor: colors.line,
+  },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space.lg, maxHeight: "88%" },
   sheetHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: space.sm },

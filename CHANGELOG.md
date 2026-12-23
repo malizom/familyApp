@@ -38,6 +38,7 @@ All notable changes to this project are recorded here.
 - **Reunion bulk-capture (B5):** a quick-add flow — type-a-name-hit-return rapid entry plus paste-a-list — for seeding many people fast at a gathering, with a running "added this session" tally.
 - **Unknown-parent placeholder (B4):** add an unknown father/mother as a first-class resolvable stub (clan goes unresolved/provisional), shown distinctly in the list, with a resolve flow that names the stub and lets the clan flow down to descendants. 2 store tests.
 - **House (izindlu) + confirmation state (B3/B2):** House entity in the store with a Houses manager in the Unions screen (create a house, tag a union to it; shown in the union label). Edges now carry `confirmation_state` (defaults `user_confirmed`; `elder_confirmed` dormant for phase 2). 2 store tests (31 total).
+- **POPIA consent (Epic F / F1):** per-person, per-purpose consent (tree inclusion / discovery) with granted/declined/not-asked, captured in person detail; a living/deceased flag (consent applies to living data subjects only); a family-screen summary of who still needs discovery consent; and `livingWithoutConsent()` — the gate discovery will honour. `Person.deceased` added to the shared type. 3 store tests (34 total).
 
 ### Added — 2026-12-23 — Mobile app (offline preview slice)
 - Monorepo via npm workspaces (`packages/*`, `apps/*`).

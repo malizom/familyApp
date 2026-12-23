@@ -14,12 +14,26 @@ export interface House {
   rank?: string; // e.g. great house / right-hand house (izindlu)
 }
 
+/** POPIA: what a living person's data may be used for. */
+export type ConsentPurpose = "tree_inclusion" | "discovery";
+export type ConsentState = "not_asked" | "granted" | "declined";
+export const CONSENT_PURPOSES: ConsentPurpose[] = ["tree_inclusion", "discovery"];
+
+export interface Consent {
+  personId: string;
+  purpose: ConsentPurpose;
+  state: ConsentState;
+  capturedAt: string; // ISO timestamp
+  note?: string;
+}
+
 export interface KinshipSnapshot {
   version: 1;
   people: Person[];
   unions: Union[];
   edges: ParentChildEdge[];
   houses: House[];
+  consents: Consent[];
 }
 
 export type Unsubscribe = () => void;
@@ -35,6 +49,7 @@ export class KinshipStore implements GraphStore {
   private people = new Map<string, Person>();
   private unions = new Map<string, Union>();
   private houses = new Map<string, House>();
+  private consents = new Map<string, Consent>(); // keyed by `${personId}::${purpose}`
   private edges: ParentChildEdge[] = [];
   private listeners = new Set<() => void>();
 
@@ -61,6 +76,33 @@ export class KinshipStore implements GraphStore {
   }
   listHouses(): House[] {
     return [...this.houses.values()];
+  }
+
+  // ---- POPIA consent ----
+  private consentKey(personId: string, purpose: ConsentPurpose): string {
+    return `${personId}::${purpose}`;
+  }
+  getConsent(personId: string, purpose: ConsentPurpose): Consent | undefined {
+    return this.consents.get(this.consentKey(personId, purpose));
+  }
+  /** The recorded state, or "not_asked" when nothing is on file. */
+  consentState(personId: string, purpose: ConsentPurpose): ConsentState {
+    return this.getConsent(personId, purpose)?.state ?? "not_asked";
+  }
+  setConsent(personId: string, purpose: ConsentPurpose, state: ConsentState, note?: string): Consent {
+    const consent: Consent = { personId, purpose, state, note, capturedAt: new Date().toISOString() };
+    this.consents.set(this.consentKey(personId, purpose), consent);
+    this.notify();
+    return consent;
+  }
+  listConsents(): Consent[] {
+    return [...this.consents.values()];
+  }
+  /** Living people who have not granted consent for a purpose (the gate discovery will use). */
+  livingWithoutConsent(purpose: ConsentPurpose): Person[] {
+    return this.listPeople().filter(
+      (p) => !p.deceased && !p.isPlaceholder && this.consentState(p.id, purpose) !== "granted",
+    );
   }
   /** Edges where personId is the parent. */
   getChildEdges(parentId: string): ParentChildEdge[] {
@@ -131,6 +173,7 @@ export class KinshipStore implements GraphStore {
       people: this.listPeople(),
       unions: this.listUnions(),
       houses: this.listHouses(),
+      consents: this.listConsents(),
       edges: [...this.edges],
     };
   }
@@ -142,6 +185,9 @@ export class KinshipStore implements GraphStore {
     this.people = new Map(snap.people.map((p) => [p.id, p]));
     this.unions = new Map(snap.unions.map((u) => [u.id, u]));
     this.houses = new Map((snap.houses ?? []).map((h) => [h.id, h]));
+    this.consents = new Map(
+      (snap.consents ?? []).map((c) => [`${c.personId}::${c.purpose}`, c]),
+    );
     this.edges = [...snap.edges];
     this.notify();
   }

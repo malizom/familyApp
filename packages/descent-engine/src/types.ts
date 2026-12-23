@@ -38,6 +38,7 @@ export interface Person {
   id: string;
   displayName?: string; // human label for capture/UI; the engine never reads it
   sex: Sex;
+  deceased?: boolean; // living people are POPIA data subjects; engine ignores this
   isPlaceholder?: boolean; // unknown-parent stub: a first-class resolvable node
   /** The union under which this person was born/placed; anchors descent. */
   bornUnderUnionId?: string | null;
